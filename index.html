@@ -143,7 +143,7 @@ const RED="#f03858",GREEN="#22c55e",GOLD="#f5c830",PURPLE="#a78bfa",
 const SPREAD_OK=0.15,MAX_SPREAD=0.80,MIN_LOT=0.01,MAX_LOT=10.0,
       MAX_LOT_NORMAL=1.0,MAX_SCORE=16;
 // Per-instrument spread limits — BTC naturally has much wider spreads than XAU
-const SPREAD_LIMITS={XAUUSD:0.80,BTCUSD:8.0};
+const SPREAD_LIMITS={XAUUSD:0.80,BTCUSD:8.0,V75:25.0,STEPIDX:5.0};
 
 // ── INSTRUMENT CONFIG ──────────────────────────────────────────────
 const INSTRUMENTS={
@@ -203,9 +203,9 @@ const KZS=[
 ];
 const kzAt   = h=>KZS.find(k=>h>=k.s&&h<k.e)||null;
 const inSess = h=>(h>=8&&h<12)||(h>=13&&h<17)||(h>=0&&h<3);
-// Crypto trades 24/7 — only apply dead zone to XAU
+// Dead zone removed — trades allowed 24/7 on all instruments
 let _currentInst="XAUUSD";
-const inDead = h=>_currentInst==="BTCUSD"?false:(h>=20.5&&h<23.5);
+const inDead = h=>false;
 const inAsian= h=>h>=0&&h<8;
 const nowGMT = ()=>{const d=new Date();return d.getUTCHours()+(d.getUTCMinutes()/60)+(d.getUTCSeconds()/3600);};
 const fmtDur = s=>{if(!s)return"0s";const m=Math.floor(s/60),sec=s%60;return m?`${m}m ${sec}s`:`${sec}s`;};
@@ -350,20 +350,27 @@ function calcHFTLots({balance, dayStartBal, strength, slD, inst="XAUUSD"}){
   const drawdownPct=(dayStartBal-balance)/Math.max(dayStartBal,0.01);
   const inCaution=drawdownPct>=CAUTION_PCT&&drawdownPct<DAILY_STOP_PCT;
 
-  // Risk % by signal strength
+  // Base risk% by signal strength
   let riskPct=strength>=85?0.15:strength>=65?0.12:0.08;
+
+  // Dynamic growth multiplier — as equity compounds, lots scale up automatically
+  const growthMult = balance<=50  ? 1.00
+                   : balance<=100 ? 1.20
+                   : balance<=200 ? 1.40
+                   : balance<=500 ? 1.70
+                   : balance<=1000? 2.10
+                   : balance<=2500? 2.60
+                   : 3.20;
+  riskPct=Math.min(riskPct*growthMult, 0.28); // hard cap at 28%
 
   // Caution zone: halve the risk
   if(inCaution)riskPct=riskPct*0.50;
 
-  // Dollar risk
   const riskDollars=balance*riskPct;
 
-  // Lots = risk$ / (SL distance × pip value per 0.01 lot × 100)
-  // pip value: XAU = $10/pip/0.01lot → $10 per price point per 0.01
-  //            BTC = $0.1/pip/0.01lot → $0.1 per price point per 0.01
+  // Lots = risk$ / (trail distance × pip value per 0.01 lot × 100)
   const lotRaw=riskDollars/(Math.max(slD,0.01)*pip*100);
-  const lots=+Math.min(Math.max(lotRaw,MIN_LOT),MAX_LOT_NORMAL).toFixed(4);
+  const lots=+Math.min(Math.max(lotRaw,MIN_LOT),MAX_LOT).toFixed(4); // use MAX_LOT (10) not MAX_LOT_NORMAL (1)
   return{lots, riskDollars:+riskDollars.toFixed(2), riskPct};
 }
 
@@ -978,70 +985,47 @@ function masterSignal({cs,hour,kL,spread,orb,news,newsArr,fakeLog,minConf,tfCand
 // ══════════════════════════════════════════════════════════════════
 function manageTrade(t, price, atr, liveProvider, pip=10){
   const tr={...t};
-  const isBTC=tr.entry>5000;
-  const spread=isBTC?2.0:0.30;
+  const inst=tr.inst||_currentInst||"XAUUSD";
+  const isBTC=inst==="BTCUSD";
+  const isSyn=inst==="V75"||inst==="STEPIDX";
 
   // Live P&L
   tr.pnl=tr.dir==="BUY"
     ?+((price-tr.entry)*pip*tr.lots).toFixed(2)
     :+((tr.entry-price)*pip*tr.lots).toFixed(2);
 
-  // ATR floor: prevents trail collapsing on quiet bars
-  const effectiveATR=Math.max(atr||tr.atr||2.0, isBTC?20:0.80);
-  const slD=Math.max(tr.slD||effectiveATR, isBTC?20:0.80);
+  // ATR floor per instrument
+  const atrFloor=isBTC?20:isSyn?0.50:0.80;
+  const effectiveATR=Math.max(atr||tr.atr||2.0, atrFloor);
 
-  // ── BREAKEVEN: fires when price reaches the midpoint between entry and TP1 ──
-  // Midpoint = 50% of the distance from entry toward TP1.
-  // SL is completely static before this level — no early moves.
-  // Once midpoint is crossed, SL locks to entry.
-  if(!tr.beDone){
-    const midpoint=tr.dir==="BUY"
-      ?tr.entry+(tr.tp1-tr.entry)*0.50   // halfway from entry up to TP1
-      :tr.entry-(tr.entry-tr.tp1)*0.50;  // halfway from entry down to TP1
-    const atMidpoint=tr.dir==="BUY"?(price>=midpoint):(price<=midpoint);
-    if(atMidpoint){
-      tr.beDone=true;
-      // BUY:  SL moves up to entry (was below entry)
-      // SELL: SL moves down to entry (was above entry)
-      if(tr.dir==="BUY")  tr.sl=+tr.entry.toFixed(2);
-      if(tr.dir==="SELL") tr.sl=+tr.entry.toFixed(2);
-    }
-  }
-
-  // ── ALWAYS track the running peak/trough — even before TP1 ──────
-  // This is critical: if we only update highWater inside the p1Done block,
-  // then when TP1 fires highWater is still at entry, and the trail starts
-  // from entry-trD (below SL) and never advances — that IS the bumper-to-bumper bug.
-  // By tracking it continuously, the trail starts from the TRUE peak immediately.
+  // Track running peak/trough continuously
   if(tr.dir==="BUY"){
     tr.highWater=tr.highWater!=null?Math.max(tr.highWater,price):price;
   }else{
     tr.lowWater=tr.lowWater!=null?Math.min(tr.lowWater,price):price;
   }
 
-  // TRAILING STOP: ratchet — only ever moves in the profitable direction.
-  // Activates ONLY after TP1 is hit (p1Done). SL is frozen before that.
-  //   Phase A (TP1→TP2):  1.5× ATR — wide enough to let the move develop
-  //   Phase B (TP2→TP3):  1.0× ATR — tightening to protect gains
-  //   Phase C (post-TP3): 0.6× ATR — locked in, room to extend
-  if(tr.p1Done){
-    let trailMult;
-    if(tr.p3Done)      trailMult=0.60;
-    else if(tr.p2Done) trailMult=1.00;
-    else               trailMult=1.50;
+  // ── TRAILING STOP — active immediately from entry (no static SL, no breakeven wait) ──
+  // Trail tightens progressively as TPs are hit:
+  //   Pre-TP1:  2.0× ATR — wide initial room so noise doesn't stop out
+  //   TP1→TP2:  1.2× ATR — tighten to protect early gains
+  //   TP2→TP3:  0.8× ATR — locking in profits
+  //   Post-TP3: 0.5× ATR — tight trail on the runner
+  let trailMult;
+  if(tr.p3Done)      trailMult=0.50;
+  else if(tr.p2Done) trailMult=0.80;
+  else if(tr.p1Done) trailMult=1.20;
+  else               trailMult=2.00;
 
-    const minTrail=isBTC?price*0.0015:effectiveATR*0.40;
-    const trD=Math.max(effectiveATR*trailMult, minTrail);
+  const minTrail=isBTC?price*0.002:isSyn?effectiveATR*0.30:effectiveATR*0.40;
+  const trD=Math.max(effectiveATR*trailMult, minTrail);
 
-    if(tr.dir==="BUY"){
-      const ns=+(tr.highWater-trD).toFixed(2);
-      // Ratchet: SL only ever moves up
-      if(ns>tr.sl){tr.sl=ns;tr.trailing=true;}
-    }else{
-      const ns=+(tr.lowWater+trD).toFixed(2);
-      // Ratchet: SL only ever moves down
-      if(ns<tr.sl){tr.sl=ns;tr.trailing=true;}
-    }
+  if(tr.dir==="BUY"){
+    const ns=+(tr.highWater-trD).toFixed(2);
+    if(ns>tr.sl){tr.sl=ns;tr.trailing=true;}
+  }else{
+    const ns=+(tr.lowWater+trD).toFixed(2);
+    if(ns<tr.sl){tr.sl=ns;tr.trailing=true;}
   }
 
   return tr;
@@ -2017,7 +2001,6 @@ function App(){
     if(rTrade.current)return;// don't signal if pos1 still open
 
     if(dayLossHit){setPhase("STANDBY");setStatus("🛑 Daily loss limit — standing down");return;}
-    if(inDead(hour)){setPhase("STANDBY");setStatus("❄️ Dead zone 20:30–23:30 GMT · no trades");return;} // FIX: enforce in all modes
     if(isNewsBlackout(rNews.current)){setPhase("STANDBY");setStatus("📰 News blackout");return;}
 
     // ── MARKET STATE DETECTION ─────────────────────────────────────
@@ -2090,8 +2073,14 @@ function App(){
         tp3:+(sig.dir==="BUY"?sig.entry+realSL.slD*6.0:sig.entry-realSL.slD*6.0).toFixed(2),
       };
 
-      const t={...finalSig, lots, pnl:0, p1Done:false, p2Done:false, p3Done:false,
-        trailing:false, beDone:false, posNum:1,
+      // Initial SL is set as the trail position (entry ± 2×ATR) — ratchets from here
+      const initTrailD=+(sig.atr*2.0).toFixed(2);
+      const initSL=finalSig.dir==="BUY"
+        ?+(finalSig.entry-initTrailD).toFixed(2)
+        :+(finalSig.entry+initTrailD).toFixed(2);
+      const t={...finalSig, sl:initSL, slD:initTrailD, lots, pnl:0,
+        p1Done:false, p2Done:false, p3Done:false,
+        trailing:true, beDone:true, posNum:1, inst:rInstrument.current,
         highWater:finalSig.entry, lowWater:finalSig.entry,
         riskDollars, riskPct, openCandle:newC.length};
       rTrade.current=t;
@@ -2099,11 +2088,12 @@ function App(){
 
       const zoneLabel=dayDD>=CAUTION_PCT?"⚠CAUTION ":"";
       const posLabel=numPos>=2?"🔥×2 ":"🔥 ";
-      setStatus(`${posLabel}${zoneLabel}⚡ ${sig.dir} @ ${sig.entry} · SL:${realSL.sl} · risk $${riskDollars.toFixed(2)} (${Math.round(riskPct*100)}%) · ${sig.strength}%`);
+      setStatus(`${posLabel}${zoneLabel}⚡ ${sig.dir} @ ${sig.entry} · TRAIL:${initTrailD.toFixed(2)} · risk $${riskDollars.toFixed(2)} (${Math.round(riskPct*100)}%) · ${sig.strength}%`);
 
       if(numPos>=2){
-        const t2={...finalSig, lots, pnl:0, p1Done:false, p2Done:false, p3Done:false,
-          trailing:false, beDone:false, posNum:2,
+        const t2={...finalSig, sl:initSL, slD:initTrailD, lots, pnl:0,
+          p1Done:false, p2Done:false, p3Done:false,
+          trailing:true, beDone:true, posNum:2, inst:rInstrument.current,
           highWater:finalSig.entry, lowWater:finalSig.entry,
           riskDollars, riskPct, openCandle:newC.length,
           tp1:+(sig.dir==="BUY"?sig.entry+realSL.slD*3.0:sig.entry-realSL.slD*3.0).toFixed(2),
@@ -2230,10 +2220,11 @@ function App(){
     rTfCandles.current=mtfSlice;
     // Realistic spread per instrument and session
     const hour=new Date(candle.ts).getUTCHours();
-    const isBTC=rInstrument.current==="BTCUSD";
-    const spread=isBTC
-      ?(kzAt(hour)?3.0:5.0)  // BTC: tighter in killzones, wider otherwise (always under 8.0 limit)
-      :(kzAt(hour)?0.20:inDead(hour)?0.50:0.30); // XAU: original logic
+    const _ri=rInstrument.current;
+    const spread=_ri==="BTCUSD" ? (kzAt(hour)?3.0:5.0)
+               :_ri==="V75"     ? (kzAt(hour)?4.0:8.0)
+               :_ri==="STEPIDX" ? 0.5
+               :                  (kzAt(hour)?0.20:0.30); // XAUUSD
     rSpread.current=spread;setLiveSpread(spread);
     processCandle(candle,spread);
     const newIdx=idx+1;
@@ -2357,7 +2348,9 @@ function App(){
             const rawLots=getLotSize(rBalance.current,"BALANCED",sig0.slD);
             const numPos=(sig0.strength>=60&&rBalance.current>20)?2:1;
             const lots=+Math.min(Math.max(+(rawLots/numPos).toFixed(4),MIN_LOT),lotCap).toFixed(4);
-            const t={...sig0,lots,pnl:0,p1Done:false,p2Done:false,p3Done:false,trailing:false,beDone:false,posNum:1,
+            const initTrailD0=+(sig0.atr*2.0).toFixed(2);
+            const initSL0=sig0.dir==="BUY"?+(sig0.entry-initTrailD0).toFixed(2):+(sig0.entry+initTrailD0).toFixed(2);
+            const t={...sig0,sl:initSL0,slD:initTrailD0,lots,pnl:0,p1Done:false,p2Done:false,p3Done:false,trailing:true,beDone:true,posNum:1,inst:rInstrument.current,
               highWater:sig0.entry,lowWater:sig0.entry};
             rTrade.current=t;
             rDayTrades.current+=numPos;setDayTrades(rDayTrades.current);setTrade(t);setPhase("IN_TRADE");
