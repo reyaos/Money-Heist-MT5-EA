@@ -1,0 +1,3388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no"/>
+<title>MONEY HEIST v10 - XAU/USD · BTC/USD</title>
+
+<!-- PWA Meta Tags -->
+<meta name="application-name" content="Money Heist v10"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="Money Heist"/>
+<meta name="mobile-web-app-capable" content="yes"/>
+<meta name="theme-color" content="#060608"/>
+<meta name="description" content="XAU/USD · BTC/USD · 16 PA Strategies · Ultra-God Mode"/>
+
+<!-- PWA Manifest (inline as data URI so no extra file needed) -->
+<link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22Money%20Heist%20v10%22%2C%22short_name%22%3A%22MoneyHeist%22%2C%22description%22%3A%22XAU%2FUSD%20%C2%B7%20BTC%2FUSD%20Trading%20Bot%22%2C%22start_url%22%3A%22.%2F%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23060608%22%2C%22theme_color%22%3A%22%23060608%22%2C%22orientation%22%3A%22portrait%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data%3Aimage%2Fpng%3Bbase64%2CiVBORw0KGgoAAAANSUhEUgAAAIAAAACACAYAAADDPmHLAAAABmJLR0QA%2FwD%2FAP%2BgvaeTAAAA8klEQVR4nO3BMQEAAADCoPVP7WsIoAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAeAMBuAABHgAAAABJRU5ErkJggg%3D%3D%22%2C%22sizes%22%3A%22128x128%22%2C%22type%22%3A%22image%2Fpng%22%7D%5D%7D"/>
+
+<!-- Apple Touch Icon (gold dollar sign on dark bg — generated inline) -->
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%23060608'/%3E%3Ctext x='90' y='115' font-size='100' text-anchor='middle' font-family='Arial'%3E%F0%9F%92%B0%3C/text%3E%3C/svg%3E"/>
+
+<script>
+// ── SERVICE WORKER — only registers on real deployment (GitHub Pages etc.) ──
+if('serviceWorker' in navigator){
+  const host=location.hostname;
+  const isLocalOrPreview=host==='localhost'||host.includes('claudeusercontent')||host.includes('127.0.0.1');
+  if(!isLocalOrPreview){
+    navigator.serviceWorker.register('./sw.js',{scope:'./'})
+      .then(()=>console.log('[PWA] Service worker registered'))
+      .catch(e=>console.warn('[PWA] SW reg failed:',e));
+  }
+}
+</script>
+<style>
+#boot{position:fixed;inset:0;background:#060608;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:9999;font-family:Arial,sans-serif;}
+#boot-logo{font-size:52px;margin-bottom:16px}
+#boot-title{color:#f5c830;font-size:18px;font-weight:700;letter-spacing:2px;margin-bottom:6px}
+#boot-sub{color:#444;font-size:11px;letter-spacing:1px;margin-bottom:32px}
+#boot-bar-wrap{width:200px;height:3px;background:#1a1a1a;border-radius:2px;overflow:hidden;margin-bottom:16px}
+#boot-bar{height:100%;width:0%;background:#f5c830;border-radius:2px;transition:width .4s}
+#boot-msg{color:#555;font-size:10px;letter-spacing:.5px}
+</style>
+</head>
+<body style="margin:0;background:#060608">
+<div id="boot">
+  <div id="boot-logo">&#x1F4B0;</div>
+  <div id="boot-title">MONEY HEIST v10</div>
+  <div id="boot-sub">XAU/USD &middot; BTC/USD &middot; ULTRA-GOD MODE</div>
+  <div id="boot-bar-wrap"><div id="boot-bar"></div></div>
+  <div id="boot-msg" id="boot-msg">Loading...</div>
+</div>
+<div id="root"></div>
+<script>
+function bootMsg(t,p){var m=document.getElementById('boot-msg'),b=document.getElementById('boot-bar');if(m)m.textContent=t;if(b)b.style.width=p+'%';}
+function hideBoot(){var e=document.getElementById('boot');if(e){e.style.transition='opacity .5s';e.style.opacity='0';setTimeout(function(){e.remove();},500);}}
+function bootErr(msg){var e=document.getElementById('boot');if(e){var d=document.createElement('div');d.style.cssText='color:#f03858;font-size:11px;margin-top:16px;text-align:center;padding:0 24px;line-height:1.7';d.textContent=msg;e.appendChild(d);}}
+function loadScript(urls,onDone,label,pct){
+  var idx=0;
+  function tryNext(){
+    if(idx>=urls.length){bootErr('Failed to load '+label+'. Check internet and reload page.');return;}
+    var url=urls[idx++];
+    var s=document.createElement('script');
+    s.src=url;
+    s.onload=function(){bootMsg(label+' ready',pct);onDone();};
+    s.onerror=function(){tryNext();};
+    document.head.appendChild(s);
+  }
+  tryNext();
+}
+bootMsg('Loading React... (1/3)',10);
+loadScript([
+  'https://cdn.jsdelivr.net/npm/react@18/umd/react.production.min.js',
+  'https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js',
+  'https://unpkg.com/react@18/umd/react.production.min.js'
+],function(){
+  bootMsg('Loading ReactDOM... (2/3)',35);
+  loadScript([
+    'https://cdn.jsdelivr.net/npm/react-dom@18/umd/react-dom.production.min.js',
+    'https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js',
+    'https://unpkg.com/react-dom@18/umd/react-dom.production.min.js'
+  ],function(){
+    bootMsg('Loading compiler... (3/3)',60);
+    loadScript([
+      'https://cdn.jsdelivr.net/npm/@babel/standalone@7/babel.min.js',
+      'https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.3/babel.min.js',
+      'https://unpkg.com/@babel/standalone/babel.min.js'
+    ],function(){
+      bootMsg('Starting app...',88);
+      setTimeout(function(){
+        var scripts=document.querySelectorAll('script[type="text/babel-app"]');
+        var ran=false;
+        scripts.forEach(function(s){
+          try{
+            var code=Babel.transform(s.textContent,{presets:['react']}).code;
+            eval(code);
+            ran=true;
+          }catch(err){
+            bootErr('App compile error: '+err.message);
+            console.error(err);
+          }
+        });
+        if(!ran)bootErr('No app script found. Try a hard reload (hold refresh button).');
+      },200);
+    },'Babel',80);
+  },'ReactDOM',35);
+},'React',10);
+</script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body,#root{height:100%;background:#060608;color:#f0f0f0;font-family:'Inter',sans-serif}
+  ::-webkit-scrollbar{width:3px}::-webkit-scrollbar-track{background:#060608}
+  ::-webkit-scrollbar-thumb{background:#252525;border-radius:2px}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+  @keyframes blink{0%,100%{opacity:1}50%{opacity:.5}}
+  @keyframes slideIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)}}
+  @keyframes slideUp{from{opacity:0;transform:translateY(40px)}to{opacity:1;transform:translateY(0)}}
+  @keyframes glowPulse{0%,100%{box-shadow:0 0 6px #f5c83055}50%{box-shadow:0 0 22px #f5c83099}}
+  @keyframes goldBurst{0%{box-shadow:0 0 0 #f5c83000}50%{box-shadow:0 0 40px #f5c83066}100%{box-shadow:0 0 8px #f5c83033}}
+  @keyframes lockPop{0%{transform:scale(1)}40%{transform:scale(1.12)}100%{transform:scale(1)}}
+  @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+  @keyframes godGlow{0%,100%{box-shadow:0 0 8px #a78bfa44}50%{box-shadow:0 0 28px #a78bfa99}}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .btn:hover{opacity:.82;cursor:pointer}
+  .tab:hover{color:#f03858;cursor:pointer}
+  input[type=range]{accent-color:#f03858;width:100%;cursor:pointer}
+  input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none}
+  input[type=number]{-moz-appearance:textfield}
+  .modal-bg{position:fixed;inset:0;background:#000000cc;z-index:100;display:flex;align-items:flex-end;justify-content:center}
+  .modal-sheet{background:#0f0f12;border-radius:20px 20px 0 0;width:100%;max-width:520px;max-height:90vh;overflow-y:auto;animation:slideUp .25s ease;border-top:1px solid #1e1e22}
+  .spinner{width:18px;height:18px;border:2px solid #333;border-top-color:#f5c830;border-radius:50%;animation:spin .7s linear infinite;display:inline-block;vertical-align:middle}
+</style>
+<script type="text/babel-app">
+const{useState,useEffect,useRef,useCallback,useMemo}=React;
+
+// ── THEME ──────────────────────────────────────────────────────────
+const RED="#f03858",GREEN="#22c55e",GOLD="#f5c830",PURPLE="#a78bfa",
+      BLUE="#60a5fa",DIM="#444",PANEL="#0f0f12",BORDER="#1e1e22",
+      TEXT="#f0f0f0",MUTED="#777",LIVE_COL="#FFD700";
+
+// ── CONSTANTS ──────────────────────────────────────────────────────
+const SPREAD_OK=0.15,MAX_SPREAD=0.80,MIN_LOT=0.01,MAX_LOT=10.0,
+      MAX_LOT_NORMAL=1.0,MAX_SCORE=16;
+// Per-instrument spread limits — BTC naturally has much wider spreads than XAU
+const SPREAD_LIMITS={XAUUSD:0.80,BTCUSD:8.0};
+
+// ── INSTRUMENT CONFIG ──────────────────────────────────────────────
+const INSTRUMENTS={
+  XAUUSD:{
+    label:"XAU/USD",icon:"🥇",
+    derivSymbol:"frxXAUUSD",       // Deriv ticks_history symbol
+    derivTickSymbol:"frxXAUUSD",   // Deriv ticks subscribe symbol
+    yahooSymbol:"GC%3DF",          // Yahoo Finance
+    priceMin:100, priceMax:15000,
+    pip:10,                         // $ per pip per 0.01 lot
+    priceDp:2,
+    spreadNorm:0.30,
+    filterFn:p=>p>100&&p<15000,
+  },
+  BTCUSD:{
+    label:"BTC/USD",icon:"₿",
+    derivSymbol:"cryBTCUSD",       // Deriv BTC symbol
+    derivTickSymbol:"cryBTCUSD",
+    yahooSymbol:"BTC-USD",
+    priceMin:1000, priceMax:500000,
+    pip:0.1,                        // $0.1 per pip per 0.01 lot (crypto pip = $1 move)
+    priceDp:2,
+    spreadNorm:50,
+    filterFn:p=>p>1000&&p<500000,
+  },
+  V75:{
+    label:"Vol 75",icon:"📈",
+    derivSymbol:"R_75",
+    derivTickSymbol:"R_75",
+    yahooSymbol:null,
+    priceMin:0, priceMax:99999999,
+    pip:1,
+    priceDp:2,
+    spreadNorm:1.0,
+    filterFn:p=>p>0,
+  },
+  STEPIDX:{
+    label:"Step Idx",icon:"📊",
+    derivSymbol:"stpRNG100",
+    derivTickSymbol:"stpRNG100",
+    yahooSymbol:null,
+    priceMin:0, priceMax:99999999,
+    pip:1,
+    priceDp:2,
+    spreadNorm:0.1,
+    filterFn:p=>p>0,
+  },
+};
+
+// ── SESSION / KILLZONE CONFIG ──────────────────────────────────────
+const KZS=[
+  {n:"Tokyo",     s:0,   e:3,   c:"#22c55e",sh:"TKY"},
+  {n:"London Pre",s:2,   e:5,   c:"#60a5fa",sh:"LPM"},
+  {n:"London",    s:8,   e:11,  c:GOLD,     sh:"LON"},
+  {n:"NY Open",   s:13.5,e:16,  c:RED,      sh:"NYO"},
+  {n:"NY Close",  s:19,  e:20,  c:"#a78bfa",sh:"NYC"},
+];
+const kzAt   = h=>KZS.find(k=>h>=k.s&&h<k.e)||null;
+const inSess = h=>(h>=8&&h<12)||(h>=13&&h<17)||(h>=0&&h<3);
+// Crypto trades 24/7 — only apply dead zone to XAU
+let _currentInst="XAUUSD";
+const inDead = h=>_currentInst==="BTCUSD"?false:(h>=20.5&&h<23.5);
+const inAsian= h=>h>=0&&h<8;
+const nowGMT = ()=>{const d=new Date();return d.getUTCHours()+(d.getUTCMinutes()/60)+(d.getUTCSeconds()/3600);};
+const fmtDur = s=>{if(!s)return"0s";const m=Math.floor(s/60),sec=s%60;return m?`${m}m ${sec}s`:`${sec}s`;};
+const fmtTime= ()=>new Date().toLocaleTimeString();
+const fmtDateShort=ts=>new Date(ts).toLocaleDateString("en-US",{month:"short",day:"numeric",year:"2-digit"});
+
+// ══════════════════════════════════════════════════════════════════
+//  HFT CAPITAL PROTECTION CONSTANTS
+// ══════════════════════════════════════════════════════════════════
+const DAILY_STOP_PCT   = 0.15;  // stop trading if balance drops 15% from day start
+const CAUTION_PCT      = 0.05;  // reduce lots 50% if balance drops 5% from day start
+
+// ── SESSION VOLATILITY MULTIPLIERS FOR SL (XAU-specific) ──────────
+function getSessionSLMult(hourGMT){
+  if(hourGMT>=13 &&hourGMT<17 )return 1.35; // London/NY overlap (was 2.0, most volatile but not extreme)
+  if(hourGMT>=8  &&hourGMT<10 )return 1.20; // London open spike (was 1.8)
+  if(hourGMT>=13 &&hourGMT<15 )return 1.20; // NY open (was 1.6)
+  if(hourGMT>=0  &&hourGMT<8  )return 0.85; // Asian — quiet
+  return 1.0;
+}
+
+// ── SWING STRUCTURE FINDER — finds last significant swing for SL ───
+// Returns the price of the last swing low (BUY) or swing high (SELL)
+// that represents real market structure, not just noise
+function findStructureSL(cs, dir, atr){
+  if(!cs||cs.length<10)return null;
+  const lookback=Math.min(cs.length-1, 30); // look back up to 30 candles
+  const slice=cs.slice(-lookback);
+
+  if(dir==="BUY"){
+    // Find the lowest swing low — a candle whose low is lower than both neighbours
+    let swingLow=Infinity;
+    for(let i=1;i<slice.length-1;i++){
+      const c=slice[i];
+      if(c.low<slice[i-1].low&&c.low<slice[i+1].low){
+        // Valid swing low — but must be below current price (meaningful)
+        if(c.low<slice[slice.length-1].close){
+          swingLow=Math.min(swingLow,c.low);
+        }
+      }
+    }
+    // Fallback: use the lowest low of last 10 candles
+    if(swingLow===Infinity){
+      swingLow=Math.min(...slice.slice(-10).map(c=>c.low));
+    }
+    return swingLow;
+  }else{
+    // Find the highest swing high
+    let swingHigh=-Infinity;
+    for(let i=1;i<slice.length-1;i++){
+      const c=slice[i];
+      if(c.high>slice[i-1].high&&c.high>slice[i+1].high){
+        if(c.high>slice[slice.length-1].close){
+          swingHigh=Math.max(swingHigh,c.high);
+        }
+      }
+    }
+    if(swingHigh===-Infinity){
+      swingHigh=Math.max(...slice.slice(-10).map(c=>c.high));
+    }
+    return swingHigh;
+  }
+}
+
+// ══════════════════════════════════════════════════════════════════
+//  MASTER HFT SL CALCULATOR
+//  Layer 1: Real market structure (swing low/high)
+//  Layer 2: Liquidity sweep buffer (0.3× ATR beyond structure)
+//  Layer 3: Spread buffer (2× spread for XAU, 1.5× for BTC)
+//  Layer 4: Session volatility multiplier
+//  Layer 5: Hard minimum floor (XAU: $0.80, BTC: $8.00)
+//  Layer 6: Hard maximum cap (never risk more than 20% of balance)
+// ══════════════════════════════════════════════════════════════════
+function calcHFTSL({cs, dir, entry, atr, spread, hourGMT, balance, inst="XAUUSD"}){
+  const isBTC=inst==="BTCUSD";
+  const isXAU=!isBTC;
+
+  // Layer 1: Structure anchor
+  const structureLevel=findStructureSL(cs, dir, atr);
+
+  // Layer 2: Sweep buffer beyond structure (0.3× ATR)
+  // This protects against the classic liquidity sweep that takes out SLs
+  // placed directly at structure before the real move continues
+  const sweepBuffer=atr*0.30;
+
+  // Layer 3: Spread buffer
+  const spreadBuffer=isXAU?spread*2.0:spread*1.5;
+
+  // Raw SL distance from structure
+  let rawSL;
+  if(structureLevel!==null){
+    if(dir==="BUY"){
+      // SL sits below structure low; buffers extend it AWAY from price
+      rawSL=Math.abs(entry-(structureLevel-sweepBuffer-spreadBuffer));
+    }else{
+      // SL sits above structure high
+      rawSL=Math.abs((structureLevel+sweepBuffer+spreadBuffer)-entry);
+    }
+  }else{
+    rawSL=(isXAU?1.2:0.6)*atr+spreadBuffer;
+  }
+
+  // Layer 4: Session volatility multiplier FIRST (before ATR floor, to avoid double-inflation)
+  if(isXAU){
+    const sessMult=getSessionSLMult(hourGMT||0);
+    rawSL=rawSL*sessMult;
+  }
+
+  // Always ensure minimum ATR coverage — floor applied AFTER session mult
+  const minATRCover=isXAU?atr*1.0:atr*0.5;
+  rawSL=Math.max(rawSL, minATRCover);
+
+  // Layer 5: Instrument hard floors
+  const hardFloor=isXAU?0.80:8.00;
+  rawSL=Math.max(rawSL, hardFloor);
+
+  // Layer 6: Cap SL — never risk more than 10% of balance per trade
+  const pip=isBTC?0.1:10;
+  const maxRiskPerTrade=balance*0.10;
+  const minLot=MIN_LOT;
+  // Max SL at min lot = maxRiskPerTrade / (minLot * pip)
+  const maxSLAtMinLot=maxRiskPerTrade/(minLot*pip);
+  rawSL=Math.min(rawSL, maxSLAtMinLot);
+
+  const slPrice=dir==="BUY"
+    ?+(entry-rawSL).toFixed(2)
+    :+(entry+rawSL).toFixed(2);
+
+  return{sl:slPrice, slD:+rawSL.toFixed(2)};
+}
+
+// ══════════════════════════════════════════════════════════════════
+//  INSTRUMENT-AWARE LOT SIZING
+//  Risk tiers by signal strength (off CURRENT balance, not start)
+//  3-Zone capital model: NORMAL / CAUTION / STOPPED
+// ══════════════════════════════════════════════════════════════════
+function calcHFTLots({balance, dayStartBal, strength, slD, inst="XAUUSD"}){
+  const isBTC=inst==="BTCUSD";
+  const pip=isBTC?0.1:10;
+
+  // Capital zone
+  const drawdownPct=(dayStartBal-balance)/Math.max(dayStartBal,0.01);
+  const inCaution=drawdownPct>=CAUTION_PCT&&drawdownPct<DAILY_STOP_PCT;
+
+  // Risk % by signal strength
+  let riskPct=strength>=85?0.15:strength>=65?0.12:0.08;
+
+  // Caution zone: halve the risk
+  if(inCaution)riskPct=riskPct*0.50;
+
+  // Dollar risk
+  const riskDollars=balance*riskPct;
+
+  // Lots = risk$ / (SL distance × pip value per 0.01 lot × 100)
+  // pip value: XAU = $10/pip/0.01lot → $10 per price point per 0.01
+  //            BTC = $0.1/pip/0.01lot → $0.1 per price point per 0.01
+  const lotRaw=riskDollars/(Math.max(slD,0.01)*pip*100);
+  const lots=+Math.min(Math.max(lotRaw,MIN_LOT),MAX_LOT_NORMAL).toFixed(4);
+  return{lots, riskDollars:+riskDollars.toFixed(2), riskPct};
+}
+
+// ── RISK TIERS (legacy — kept for compatibility) ───────────────────
+function getRisk(b){
+  if(b<80)return 0.080;if(b<150)return 0.065;if(b<250)return 0.050;
+  if(b<380)return 0.038;if(b<520)return 0.028;return 0.015;
+}
+function getLotSize(balance, mode, slD){
+  const pct=0.012;
+  return +(balance*pct/Math.max(slD*10,0.10)).toFixed(4);
+}
+
+// ── HELPERS ────────────────────────────────────────────────────────
+const nearRound=(p,w=1.5)=>{
+  const interval=p>5000?1000:100;
+  const scaled=w*(interval/100);
+  return Math.abs(p-Math.round(p/interval)*interval)<=scaled;
+};
+function snapTP(tp,dir){
+  // Snap interval: $50 for XAU, $500 for BTC (price > 5000)
+  const interval=tp>5000?500:50;
+  const tol=tp>5000?35:3.5;
+  const off=tp>5000?25:2.5;
+  const r=Math.round(tp/interval)*interval;
+  return Math.abs(tp-r)<tol?(dir==="BUY"?r+off:r-off):tp;
+}
+
+function calcATR(cs,p=12){
+  if(!cs||cs.length<2)return 2.0;
+  const sl=cs.slice(-(p+1));
+  const trs=sl.map((c,i,a)=>!i?c.high-c.low:Math.max(c.high-c.low,Math.abs(c.high-a[i-1].close),Math.abs(c.low-a[i-1].close)));
+  const raw=trs.reduce((s,v)=>s+v,0)/trs.length;
+  return Math.max(raw,0.50);
+}
+
+// Aggregate 1M candles into higher TF candles
+function aggregateCandles(m1Candles, tfMins){
+  if(!m1Candles||!m1Candles.length)return[];
+  const out=[];let cur=null;
+  for(const c of m1Candles){
+    const slot=Math.floor(c.ts/(tfMins*60000))*(tfMins*60000);
+    if(!cur||cur.ts!==slot){
+      if(cur)out.push(cur);
+      cur={ts:slot,open:c.open,high:c.high,low:c.low,close:c.close,
+           bull:c.close>=c.open,body:Math.abs(c.close-c.open),
+           range:c.high-c.low,vol:c.vol||0};
+    }else{
+      cur.high=Math.max(cur.high,c.high);
+      cur.low=Math.min(cur.low,c.low);
+      cur.close=c.close;
+      cur.bull=cur.close>=cur.open;
+      cur.body=Math.abs(cur.close-cur.open);
+      cur.range=cur.high-cur.low;
+      cur.vol=(cur.vol||0)+(c.vol||0);
+    }
+  }
+  if(cur)out.push(cur);
+  return out;
+}
+
+// ══════════════════════════════════════════════════════════════════
+//  DATA FETCHING — Deriv WebSocket (primary, NO API KEY EVER)
+//  Deriv public WebSocket — no API key required
+// ══════════════════════════════════════════════════════════════════
+
+async function fetchWithTimeout(url,ms=8000,headers={}){
+  const ctrl=new AbortController();
+  const id=setTimeout(()=>ctrl.abort(),ms);
+  try{const r=await fetch(url,{signal:ctrl.signal,headers});clearTimeout(id);return r;}
+  catch(e){clearTimeout(id);throw e;}
+}
+
+// ── Parse raw candle objects from any source into standard format ──
+function parseCandle(o,h,l,c,ts,vol=0){
+  const op=+o,hi=+h,lo=+l,cl=+c;
+  return{ts,open:op,high:hi,low:lo,close:cl,vol:+vol||0,
+    bull:cl>=op,body:Math.abs(cl-op),range:hi-lo};
+}
+
+// ══════════════════════════════════════════════════════════════════
+//  DERIV HISTORICAL CANDLES — wss://ws.binaryws.com/websockets/v3
+//  Public API, NO KEY REQUIRED. Returns up to 5000 OHLCV candles
+//  for frxXAUUSD at any granularity.
+//
+//  Deriv granularity options (seconds):
+//  60=1M, 120=2M, 180=3M, 300=5M, 600=10M, 900=15M,
+//  1800=30M, 3600=1H, 7200=2H, 14400=4H, 28800=8H, 86400=1D
+// ══════════════════════════════════════════════════════════════════
+function fetchDerivCandles(granularitySecs, count, endEpoch, derivSymbol="frxXAUUSD"){
+  return new Promise((resolve,reject)=>{
+    const ws=new WebSocket("wss://ws.binaryws.com/websockets/v3?app_id=1089");
+    let done=false;
+    const timeout=setTimeout(()=>{
+      if(!done){done=true;ws.close();reject(new Error("Deriv candles timeout"));}
+    },20000);
+
+    ws.onopen=()=>{
+      const req={
+        ticks_history:derivSymbol,
+        adjust_start_time:1,
+        count:Math.min(count,5000),
+        end:endEpoch?String(endEpoch):"latest",
+        granularity:granularitySecs,
+        style:"candles",
+      };
+      ws.send(JSON.stringify(req));
+    };
+
+    ws.onmessage=e=>{
+      if(done)return;
+      const d=JSON.parse(e.data);
+      if(d.error){done=true;clearTimeout(timeout);ws.close();reject(new Error(d.error.message));return;}
+      if(d.candles&&d.candles.length>0){
+        done=true;clearTimeout(timeout);ws.close();
+        const candles=d.candles.map(c=>parseCandle(c.open,c.high,c.low,c.close,c.epoch*1000,0))
+          .filter(c=>c.open>0.01).sort((a,b)=>a.ts-b.ts);
+        resolve(candles);
+      }
+    };
+    ws.onerror=()=>{if(!done){done=true;clearTimeout(timeout);reject(new Error("Deriv WS error"));}};
+    ws.onclose=()=>{if(!done){done=true;clearTimeout(timeout);reject(new Error("Deriv WS closed"));}};
+  });
+}
+
+// Fetch multiple Deriv pages to cover longer lookback periods
+// Deriv max = 5000 candles per request; at 1M that's ~3.5 days
+// To get weeks/months we request pages walking backward in time
+async function fetchDerivHistory(granSecs, lookbackDays, onProgress, derivSymbol="frxXAUUSD"){
+  const candlesPerDay=Math.floor(86400/granSecs);
+  const totalNeeded=Math.ceil(lookbackDays*candlesPerDay*1.15);// +15% buffer for weekends/gaps
+  const maxPerPage=5000;
+  const pages=Math.ceil(totalNeeded/maxPerPage);
+
+  let allCandles=[];
+  let endEpoch=null;// null = "latest" for first page
+
+  onProgress(`📡 Deriv: fetching ${totalNeeded} candles (${pages} page${pages>1?"s":""})...`);
+
+  for(let p=0;p<pages;p++){
+    try{
+      onProgress(`📡 Deriv page ${p+1}/${pages}...`);
+      const batch=await fetchDerivCandles(granSecs,maxPerPage,endEpoch,derivSymbol);
+      if(!batch||batch.length===0)break;
+      // Prepend (older data first)
+      allCandles=[...batch,...allCandles.filter(c=>c.ts>batch[batch.length-1].ts)];
+      // Next page: go back from oldest candle in this batch
+      endEpoch=Math.floor(batch[0].ts/1000)-1;
+      if(allCandles.length>=totalNeeded)break;
+    }catch(e){
+      if(p===0)throw e;// fail hard only on first page
+      onProgress(`⚠ Deriv page ${p+1} failed: ${e.message} — using data so far`);
+      break;
+    }
+  }
+
+  // Deduplicate and sort
+  const seen=new Set();
+  const deduped=allCandles.filter(c=>{if(seen.has(c.ts))return false;seen.add(c.ts);return true;})
+    .sort((a,b)=>a.ts-b.ts);
+
+  onProgress(`✓ Deriv: ${deduped.length} candles loaded`);
+  return deduped;
+}
+
+// ── Fallback sources removed — Deriv handles everything ──
+
+
+
+
+
+
+
+// ══════════════════════════════════════════════════════════════════
+//  MASTER FETCH — Deriv ONLY (public API, no key required)
+//  Supports all timeframes via granularity mapping.
+//  Used by BOTH backtest AND live mode prefetch.
+// ══════════════════════════════════════════════════════════════════
+async function fetchHistoricalData(tfMins, lookbackDays, _apiKeys, onProgress, instrument="XAUUSD"){
+  const instr=INSTRUMENTS[instrument]||INSTRUMENTS.XAUUSD;
+  const granMap={1:60,5:300,15:900,60:3600,240:14400,1440:86400};
+  const granSecs=granMap[tfMins]||60;
+
+  onProgress("📡 Deriv (no API key needed)...");
+  const data=await fetchDerivHistory(granSecs,lookbackDays,onProgress,instr.derivSymbol);
+  if(data&&data.length>20){
+    onProgress(`✓ Deriv: ${data.length} candles (${tfMins}M)`);
+    return data;
+  }
+  throw new Error("Deriv returned no data. Check your internet connection.");
+}
+
+// ── LIVE PRICE FEEDS ───────────────────────────────────────────────
+
+// Deriv WebSocket — public, no key
+function createDerivFeed(onTick,onStatus,derivTickSymbol="frxXAUUSD"){
+  let ws=null,alive=true;
+  function connect(){
+    onStatus("Connecting to Deriv...");
+    ws=new WebSocket("wss://ws.binaryws.com/websockets/v3?app_id=1089");
+    ws.onopen=()=>{
+      ws.send(JSON.stringify({ticks:derivTickSymbol,subscribe:1}));
+      onStatus("● Deriv LIVE");
+    };
+    ws.onmessage=e=>{
+      const d=JSON.parse(e.data);
+      if(d.tick&&d.tick.quote){onTick(+d.tick.quote,d.tick.ask,d.tick.bid,Date.now());}
+    };
+    ws.onerror=()=>onStatus("Deriv error");
+    ws.onclose=()=>{if(alive){setTimeout(connect,3000);onStatus("Deriv reconnecting...");}};
+  }
+  connect();
+  return{close:()=>{alive=false;ws&&ws.readyState===1&&ws.close();}};
+}
+
+// TwelveData live feed removed — Deriv WS handles live price
+
+// REST polling fallback removed — Deriv WS handles all live price data
+
+// ══════════════════════════════════════════════════════════════════
+//  16 PURE PRICE ACTION STRATEGIES (no indicators)
+// ══════════════════════════════════════════════════════════════════
+
+function s_Impulse(cs,atr){
+  if(!cs||cs.length<2)return null;
+  const c=cs[cs.length-1];
+  const bPct=c.body/Math.max(c.range,0.01);
+  if(c.body>=atr*0.75&&bPct>=0.42)return{dir:c.bull?"BUY":"SELL",name:"IMPULSE"};
+  return null;
+}
+function s_Trend(cs,atr){
+  if(!cs||cs.length<4)return null;
+  const c=cs[cs.length-1],p1=cs[cs.length-2],p2=cs[cs.length-3];
+  if(c.bull&&p1.bull&&c.close>p1.close&&p1.close>p2.close&&c.body>atr*0.45)return{dir:"BUY",name:"TREND"};
+  if(!c.bull&&!p1.bull&&c.close<p1.close&&p1.close<p2.close&&c.body>atr*0.45)return{dir:"SELL",name:"TREND"};
+  return null;
+}
+function s_ORB(cs,orb){
+  if(!orb||!cs||cs.length<2)return null;
+  const c=cs[cs.length-1],p=cs[cs.length-2];
+  if(c.close>orb.high&&c.bull&&p.close<=orb.high)return{dir:"BUY",name:"ORB"};
+  if(c.close<orb.low&&!c.bull&&p.close>=orb.low)return{dir:"SELL",name:"ORB"};
+  return null;
+}
+function s_FVG(cs){
+  if(!cs||cs.length<3)return null;
+  const[a,,b]=cs.slice(-3);const c=cs[cs.length-1];
+  // Tolerance scales with price: 0.8 for XAU, ~80 for BTC
+  const tol=c.close>5000?c.close*0.001:0.8;
+  if(b.low>a.high&&c.low<=b.low+tol&&c.close>=a.high&&c.bull)return{dir:"BUY",name:"FVG"};
+  if(b.high<a.low&&c.high>=b.high-tol&&c.close<=a.low&&!c.bull)return{dir:"SELL",name:"FVG"};
+  return null;
+}
+function s_SMC(cs,fakeLog){
+  if(!cs||cs.length<22)return null;
+  const prev=cs.slice(-22,-2);
+  const swH=Math.max(...prev.map(x=>x.high)),swL=Math.min(...prev.map(x=>x.low));
+  const c=cs[cs.length-1],p=cs[cs.length-2];
+  if(c.bull&&c.close>swH&&p.close<=swH&&!isFakeBO(fakeLog,swH,"BUY"))return{dir:"BUY",name:"SMC"};
+  if(!c.bull&&c.close<swL&&p.close>=swL&&!isFakeBO(fakeLog,swL,"SELL"))return{dir:"SELL",name:"SMC"};
+  return null;
+}
+function s_Pattern(cs){
+  if(!cs||cs.length<4)return null;
+  const[,c2,c1,c0]=cs.slice(-4);
+  if(c0.bull&&!c1.bull&&c0.body>c1.body*1.04&&c0.open<c1.close&&c0.close>c1.open)return{dir:"BUY",name:"ENGULF"};
+  if(!c0.bull&&c1.bull&&c0.body>c1.body*1.04&&c0.open>c1.close&&c0.close<c1.open)return{dir:"SELL",name:"ENGULF"};
+  const lw=c0.bull?c0.open-c0.low:c0.close-c0.low,uw=c0.bull?c0.high-c0.close:c0.high-c0.open;
+  if(lw>c0.body*2&&uw<c0.body*0.35&&c0.body>0.1)return{dir:"BUY",name:"HAMMER"};
+  if(uw>c0.body*2&&lw<c0.body*0.35&&c0.body>0.1)return{dir:"SELL",name:"STAR"};
+  if(c0.bull&&c1.bull&&c2.bull&&c0.close>c1.close&&c1.close>c2.close)return{dir:"BUY",name:"3-BULL"};
+  if(!c0.bull&&!c1.bull&&!c2.bull&&c0.close<c1.close&&c1.close<c2.close)return{dir:"SELL",name:"3-BEAR"};
+  return null;
+}
+function s_KZ(cs,hour,kL){
+  if(!cs||cs.length<2)return null;
+  const kz=kzAt(hour);if(!kz)return null;
+  const c=cs[cs.length-1],atr=calcATR(cs);
+  if(kL.pdh&&Math.abs(c.close-kL.pdh)<atr*1.5&&!c.bull)return{dir:"SELL",name:"PDH"};
+  if(kL.pdl&&Math.abs(c.close-kL.pdl)<atr*1.5&&c.bull)return{dir:"BUY",name:"PDL"};
+  return{dir:c.bull?"BUY":"SELL",name:kz.sh};
+}
+function s_Asian(cs,hour,kL){
+  if(!kL.asianH||!kL.asianL||inAsian(hour))return null;
+  const c=cs[cs.length-1];
+  if(c.close>kL.asianH&&c.bull)return{dir:"BUY",name:"ASN"};
+  if(c.close<kL.asianL&&!c.bull)return{dir:"SELL",name:"ASN"};
+  return null;
+}
+function s_Sweep(cs,atr){
+  if(!cs||cs.length<10)return null;
+  const lookback=cs.slice(-10,-1);
+  const swH=Math.max(...lookback.map(x=>x.high)),swL=Math.min(...lookback.map(x=>x.low));
+  const c=cs[cs.length-1];
+  if(c.low<swL&&c.close>swL&&c.bull&&(swL-c.low)>atr*0.18)return{dir:"BUY",name:"SWEEP"};
+  if(c.high>swH&&c.close<swH&&!c.bull&&(c.high-swH)>atr*0.18)return{dir:"SELL",name:"SWEEP"};
+  return null;
+}
+function s_OB(cs,atr){
+  if(!cs||cs.length<5)return null;
+  const c=cs[cs.length-1],c1=cs[cs.length-2],c2=cs[cs.length-3],c3=cs[cs.length-4];
+  if(!c3.bull&&c2.bull&&c1.bull&&c2.body>atr*0.5&&c1.body>atr*0.4){
+    const obTop=Math.max(c3.open,c3.close),obBot=Math.min(c3.open,c3.close);
+    const obTol=c.close>5000?atr*0.05:0.5;if(c.low<=obTop+obTol&&c.close>=obBot&&c.bull)return{dir:"BUY",name:"OB"};
+  }
+  if(c3.bull&&!c2.bull&&!c1.bull&&c2.body>atr*0.5&&c1.body>atr*0.4){
+    const obTop=Math.max(c3.open,c3.close),obBot=Math.min(c3.open,c3.close);
+    const obTol2=c.close>5000?atr*0.05:0.5;if(c.high>=obBot-obTol2&&c.close<=obTop&&!c.bull)return{dir:"SELL",name:"OB"};
+  }
+  return null;
+}
+function s_CHoCH(cs,atr){
+  if(!cs||cs.length<8)return null;
+  const slice=cs.slice(-8);
+  let swingH=null,swingL=null;
+  for(let i=1;i<slice.length-1;i++){
+    if(slice[i].high>slice[i-1].high&&slice[i].high>slice[i+1].high)swingH=slice[i].high;
+    if(slice[i].low<slice[i-1].low&&slice[i].low<slice[i+1].low)swingL=slice[i].low;
+  }
+  const c=cs[cs.length-1],p=cs[cs.length-2];
+  if(swingH&&c.close>swingH&&p.close<=swingH&&c.bull&&c.body>atr*0.35)return{dir:"BUY",name:"CHoCH"};
+  if(swingL&&c.close<swingL&&p.close>=swingL&&!c.bull&&c.body>atr*0.35)return{dir:"SELL",name:"CHoCH"};
+  return null;
+}
+
+// S12 — INSIDE BAR BREAKOUT: tight consolidation then explosive break
+function s_InsideBar(cs,atr){
+  if(!cs||cs.length<4)return null;
+  const mother=cs[cs.length-3],inside=cs[cs.length-2],c=cs[cs.length-1];
+  // inside bar: inside candle fully within mother's range
+  if(inside.high>mother.high||inside.low<mother.low)return null;
+  // compression: inside range < 40% of mother
+  if(inside.range>mother.range*0.40)return null;
+  // breakout candle closes beyond mother
+  if(c.close>mother.high&&c.bull&&c.body>atr*0.3)return{dir:"BUY",name:"IB-BO"};
+  if(c.close<mother.low&&!c.bull&&c.body>atr*0.3)return{dir:"SELL",name:"IB-BO"};
+  return null;
+}
+
+// S13 — DOUBLE TOP / DOUBLE BOTTOM: M-top or W-bottom reversal
+function s_DoubleTopBottom(cs,atr){
+  if(!cs||cs.length<18)return null;
+  const slice=cs.slice(-18);
+  const c=cs[cs.length-1];
+  // Find two comparable highs (double top)
+  let p1H=null,p2H=null,troughL=Infinity;
+  let p1L=null,p2L=null,peakH=-Infinity;
+  for(let i=2;i<slice.length-2;i++){
+    if(slice[i].high>=slice[i-1].high&&slice[i].high>=slice[i+1].high&&
+       slice[i].high>=slice[i-2].high&&slice[i].high>=slice[i+2].high){
+      if(p1H===null)p1H=slice[i].high;
+      else if(Math.abs(slice[i].high-p1H)<atr*0.8)p2H=slice[i].high;
+    }
+    if(slice[i].low<=slice[i-1].low&&slice[i].low<=slice[i+1].low&&
+       slice[i].low<=slice[i-2].low&&slice[i].low<=slice[i+2].low){
+      if(p1L===null)p1L=slice[i].low;
+      else if(Math.abs(slice[i].low-p1L)<atr*0.8)p2L=slice[i].low;
+    }
+    troughL=Math.min(troughL,slice[i].low);
+    peakH=Math.max(peakH,slice[i].high);
+  }
+  const necklineTop=troughL,necklineBot=peakH;
+  if(p1H&&p2H&&c.close<necklineTop&&!c.bull&&c.body>atr*0.25)return{dir:"SELL",name:"DBL-TOP"};
+  if(p1L&&p2L&&c.close>necklineBot&&c.bull&&c.body>atr*0.25)return{dir:"BUY",name:"DBL-BOT"};
+  return null;
+}
+
+// S14 — PRICE REJECTION / PIN BAR at key level: long wick rejection
+function s_PinBarRejection(cs,atr,kL){
+  if(!cs||cs.length<5)return null;
+  const c=cs[cs.length-1];
+  const lw=c.bull?c.open-c.low:c.close-c.low;
+  const uw=c.bull?c.high-c.close:c.high-c.open;
+  const minWick=atr*0.55;
+  // Bullish pin: long lower wick, at or near key level
+  if(lw>=minWick&&lw>=c.body*2.2&&uw<c.body*0.5){
+    const nearLevel=(kL.pdl&&Math.abs(c.close-kL.pdl)<atr*1.2)||
+                    (kL.asianL&&Math.abs(c.close-kL.asianL)<atr*1.0)||
+                    nearRound(c.close,2.5);
+    if(nearLevel)return{dir:"BUY",name:"PIN-REJ"};
+    return{dir:"BUY",name:"PIN"};
+  }
+  // Bearish pin: long upper wick, at or near key level
+  if(uw>=minWick&&uw>=c.body*2.2&&lw<c.body*0.5){
+    const nearLevel=(kL.pdh&&Math.abs(c.close-kL.pdh)<atr*1.2)||
+                    (kL.asianH&&Math.abs(c.close-kL.asianH)<atr*1.0)||
+                    nearRound(c.close,2.5);
+    if(nearLevel)return{dir:"SELL",name:"PIN-REJ"};
+    return{dir:"SELL",name:"PIN"};
+  }
+  return null;
+}
+
+// S15 — TURTLE SOUP / STOP HUNT FADE: price takes out a swing extreme then snaps back hard
+function s_TurtleSoup(cs,atr){
+  if(!cs||cs.length<12)return null;
+  const lb=cs.slice(-12,-1);
+  const swH=Math.max(...lb.map(x=>x.high));
+  const swL=Math.min(...lb.map(x=>x.low));
+  const c=cs[cs.length-1],p=cs[cs.length-2];
+  // Turtle-soup SELL: spiked above swing high, closed back below it sharply
+  if(p.high>swH&&c.close<swH-atr*0.15&&!c.bull&&c.body>atr*0.35&&(p.high-swH)>atr*0.08)
+    return{dir:"SELL",name:"TSOUP"};
+  // Turtle-soup BUY: spiked below swing low, closed back above it sharply
+  if(p.low<swL&&c.close>swL+atr*0.15&&c.bull&&c.body>atr*0.35&&(swL-p.low)>atr*0.08)
+    return{dir:"BUY",name:"TSOUP"};
+  return null;
+}
+
+// S16 — MOMENTUM PAUSE CONTINUATION: big candle, small inside pause, then continuation
+function s_MomentumContinuation(cs,atr){
+  if(!cs||cs.length<4)return null;
+  const big=cs[cs.length-4],pause1=cs[cs.length-3],pause2=cs[cs.length-2],c=cs[cs.length-1];
+  // Big momentum candle
+  if(big.body<atr*0.70)return null;
+  // Pause candles: small, sideways
+  if(pause1.body>atr*0.35||pause2.body>atr*0.35)return null;
+  // Continuation in same direction
+  if(big.bull&&c.bull&&c.close>pause1.high&&c.body>atr*0.30)return{dir:"BUY",name:"MC"};
+  if(!big.bull&&!c.bull&&c.close<pause1.low&&c.body>atr*0.30)return{dir:"SELL",name:"MC"};
+  return null;
+}
+
+function isFakeBO(log,level,dir){
+  if(!log)return false;
+  return log.filter(f=>Date.now()-f.t<18*60*1000).some(f=>Math.abs(f.level-level)<2&&f.dir===dir);
+}
+// Only high-impact news causes blackout — low & medium are traded
+function isNewsBlackout(newsArr){
+  const now=new Date();
+  return (newsArr||[]).some(e=>{
+    if(!e.date||e.impact!=="High")return false;
+    const diff=(new Date(e.date)-now)/60000;
+    return diff>=-10&&diff<=20; // 10 min before to 20 min after high-impact
+  });
+}
+// Returns active low/medium news event if within trading window
+function getActiveNewsTrade(newsArr){
+  const now=new Date();
+  return (newsArr||[]).find(e=>{
+    if(!e.date||(e.impact!=="Low"&&e.impact!=="Medium"))return false;
+    const diff=(new Date(e.date)-now)/60000;
+    // Trade 2 min before to 12 min after low/medium news
+    return diff>=-2&&diff<=12;
+  })||null;
+}
+
+// ══════════════════════════════════════════════════════════════════
+//  MTF TREND FILTER — Higher timeframes must agree
+//  Returns: 1=bullish, -1=bearish, 0=neutral
+// ══════════════════════════════════════════════════════════════════
+function getMTFBias(tfCandles){
+  // tfCandles: {m5,m15,h1,h4,d1} — each is array of candles
+  let bullCount=0,bearCount=0;
+  const check=(cs,weight=1)=>{
+    if(!cs||cs.length<5)return;
+    const last=cs[cs.length-1],prev=cs[cs.length-2];
+    const atr=calcATR(cs,5);
+    // Trend: last 3 closes trending?
+    const l3=[cs[cs.length-3],cs[cs.length-2],cs[cs.length-1]];
+    if(l3[2].close>l3[1].close&&l3[1].close>l3[0].close)bullCount+=weight;
+    else if(l3[2].close<l3[1].close&&l3[1].close<l3[0].close)bearCount+=weight;
+    // Is price above/below midpoint?
+    const range20=cs.slice(-20);
+    const midH=Math.max(...range20.map(x=>x.high)),midL=Math.min(...range20.map(x=>x.low));
+    const mid=(midH+midL)/2;
+    if(last.close>mid)bullCount+=weight*0.5;else bearCount+=weight*0.5;
+  };
+  check(tfCandles.m5,  0.5);
+  check(tfCandles.m15, 1.0);
+  check(tfCandles.h1,  1.5);
+  check(tfCandles.h4,  2.0);
+  check(tfCandles.d1,  2.5);
+  const total=bullCount+bearCount;
+  if(total<1)return 0;
+  const ratio=bullCount/total;
+  if(ratio>0.60)return 1;
+  if(ratio<0.40)return-1;
+  return 0;
+}
+
+// ══════════════════════════════════════════════════════════════════
+//  MARKET STATE DETECTOR — feeds Sniper / Scalp / Balanced mode
+//  TRENDING : atr > 5 AND 5-bar momentum > 2× ATR → use SNIPER
+//  RANGING  : atr < 2 (tight, consolidating)        → use SCALP
+//  NORMAL   : everything else                        → BALANCED
+// ══════════════════════════════════════════════════════════════════
+function detectMarketState(cs){
+  if(!cs||cs.length<20)return"NORMAL";
+  const atr=calcATR(cs);
+  const last=cs[cs.length-1];
+  const prev=cs[cs.length-5];
+  const trendStrength=Math.abs(last.close-prev.close);
+  if(atr>5&&trendStrength>atr*2)return"TRENDING";
+  if(atr<2)return"RANGING";
+  return"NORMAL";
+}
+
+// ══════════════════════════════════════════════════════════════════
+//  MASTER SIGNAL ENGINE — MTF + 11 Strategies
+// ══════════════════════════════════════════════════════════════════
+function masterSignal({cs,hour,kL,spread,orb,news,newsArr,fakeLog,minConf,tfCandles,inst}){
+  const _inst=inst||_currentInst||"XAUUSD";
+  const spreadLimit=SPREAD_LIMITS[_inst]??MAX_SPREAD;
+  if(!cs||cs.length<5)return null;
+  // Spread too wide: don't block — absorb into SL (handled at entry calc below)
+  // Only hard-block if spread is catastrophically wide (>3x limit = data error / disconnected)
+  if(spread>spreadLimit*3)return null;
+  if(isNewsBlackout(newsArr||[]))return null;
+  const c=cs[cs.length-1];
+  const atr=calcATR(cs);
+  // Use ATR as % of price so thresholds work for both XAU (~2000) and BTC (~77000)
+  const atrPct=(atr/Math.max(c.close,1))*100;
+  const atrHigh=atrPct>0.30,atrLow=atrPct<0.04;
+  // Never raise minConf for high ATR — BTC is always "high ATR" by old absolute standard.
+  // Only lower it slightly in very flat/dead markets.
+  const effectiveMinConf=atrLow?Math.max(minConf-1,2):minConf;
+
+  // MTF bias filter — higher TFs vote on direction
+  const mtfBias=tfCandles?getMTFBias(tfCandles):0;
+
+  const strategies=[
+    s_Impulse(cs,atr),s_Trend(cs,atr),s_ORB(cs,orb),s_FVG(cs),
+    s_SMC(cs,fakeLog),s_Pattern(cs),s_KZ(cs,hour,kL),s_Asian(cs,hour,kL),
+    s_Sweep(cs,atr),s_OB(cs,atr),s_CHoCH(cs,atr),
+    s_InsideBar(cs,atr),s_DoubleTopBottom(cs,atr),s_PinBarRejection(cs,atr,kL),
+    s_TurtleSoup(cs,atr),s_MomentumContinuation(cs,atr),
+  ];
+
+  let B=0,S=0;
+  strategies.forEach(sig=>{if(!sig)return;sig.dir==="BUY"?B++:S++;});
+  // Low/Medium news: active events get +1 bonus vote in the direction of surprise
+  const activeNewsTrade=getActiveNewsTrade(newsArr||[]);
+  if(activeNewsTrade?.dir==="BUY")B+=1;
+  else if(activeNewsTrade?.dir==="SELL")S+=1;
+
+  if(B<effectiveMinConf&&S<effectiveMinConf)return null;
+  if(B===S)return null;
+
+  const rawDir=(B>S)?"BUY":"SELL";
+
+  // MTF alignment check — only enforce if we have enough HTF data
+  const hasMTFData=tfCandles&&tfCandles.h1&&tfCandles.h1.length>=3;
+  if(hasMTFData&&mtfBias!==0){
+    const aligned=(mtfBias>0&&rawDir==="BUY")||(mtfBias<0&&rawDir==="SELL");
+    if(!aligned){
+      if((rawDir==="BUY"?B:S)<effectiveMinConf+1)return null;
+    }
+  }
+
+  const dir=rawDir;
+  const score=dir==="BUY"?B:S;
+  // Strength: score relative to minConf floor so minConf votes = ~40% (tradeable scalp)
+  // and MAX_SCORE votes = 100%. Formula: 40 + (score-minConf)/(MAX_SCORE-minConf)*60
+  const strengthFloor=40;
+  const strengthRange=60;
+  const strength=score<=effectiveMinConf
+    ?strengthFloor
+    :Math.min(100,Math.round(strengthFloor+(score-effectiveMinConf)/(MAX_SCORE-effectiveMinConf)*strengthRange));
+  const confirmTags=strategies.filter(sig=>sig&&sig.dir===dir).map(sig=>sig.name);
+  if(activeNewsTrade&&activeNewsTrade.dir===dir)confirmTags.push(`${activeNewsTrade.impact.toUpperCase()}-NEWS`);
+  if(mtfBias!==0)confirmTags.push(mtfBias>0?"HTF↑":"HTF↓");
+
+  if(nearRound(c.close))return null;
+  // Only block if massively extended — BTC routinely runs 4-10× ATR on breakout days
+  const extMult=_inst==="BTCUSD"?4.0:1.5;
+  if(dir==="BUY"&&kL.pdh&&c.close>kL.pdh+atr*extMult)return null;
+  if(dir==="SELL"&&kL.pdl&&c.close<kL.pdl-atr*extMult)return null;
+
+  const entry=+c.close.toFixed(2);
+  const hourGMT=hour||new Date().getUTCHours();
+
+  // ── HFT STRUCTURE-BASED SL ───────────────────────────────────────
+  const{sl, slD}=calcHFTSL({
+    cs, dir, entry, atr, spread,
+    hourGMT, balance:10, // fallback balance; overridden at trade execution
+    inst:_inst,
+  });
+
+  // RR targets from SL distance
+  const tp1=+snapTP(dir==="BUY"?entry+slD*1.5:entry-slD*1.5,dir).toFixed(2);
+  const tp2=+snapTP(dir==="BUY"?entry+slD*3.0:entry-slD*3.0,dir).toFixed(2);
+  const tp3=+(dir==="BUY"?entry+slD*6.0:entry-slD*6.0).toFixed(2);
+
+  return{dir,entry,sl,tp1,tp2,tp3,slD:+slD.toFixed(2),score,strength,
+    confirms:confirmTags.join(" · "),atr:+atr.toFixed(2),atrHigh,
+    buyVotes:B,sellVotes:S,mtfBias};
+}
+
+// ══════════════════════════════════════════════════════════════════
+//  MODE RR OVERRIDE — adjusts TP levels after signal is selected
+//  SNIPER  RR 1:3 → 1:5+ (wide targets, high-conviction trend)
+//  SCALP   RR 1:1 → 1:2   (tight targets, range environment)
+//  BALANCED: keep masterSignal defaults (1.8 / 3.2 / 5.5)
+// ══════════════════════════════════════════════════════════════════
+// applyModeRR removed — unified signal mode uses masterSignal RR directly
+
+// ══════════════════════════════════════════════════════════════════
+//  HFT TRADE MANAGER
+//
+//  BE logic:
+//   - SL is FROZEN until price reaches the MIDPOINT (50%) between
+//     entry and TP1. Not before — no bumper BE.
+//   - At midpoint, SL snaps to entry. Free trade from that point.
+//
+//  Trailing (activates only after TP1 is hit):
+//   - Phase A (TP1→TP2):  1.5× ATR  — room for the move
+//   - Phase B (TP2→TP3):  1.0× ATR  — tightening
+//   - Phase C (post-TP3): 0.6× ATR  — locked in
+//   - highWater/lowWater persists on the trade object (not recomputed
+//     each tick) — this is what prevents bumper-to-bumper trailing.
+// ══════════════════════════════════════════════════════════════════
+function manageTrade(t, price, atr, liveProvider, pip=10){
+  const tr={...t};
+  const isBTC=tr.entry>5000;
+  const spread=isBTC?2.0:0.30;
+
+  // Live P&L
+  tr.pnl=tr.dir==="BUY"
+    ?+((price-tr.entry)*pip*tr.lots).toFixed(2)
+    :+((tr.entry-price)*pip*tr.lots).toFixed(2);
+
+  // ATR floor: prevents trail collapsing on quiet bars
+  const effectiveATR=Math.max(atr||tr.atr||2.0, isBTC?20:0.80);
+  const slD=Math.max(tr.slD||effectiveATR, isBTC?20:0.80);
+
+  // ── BREAKEVEN: fires when price reaches the midpoint between entry and TP1 ──
+  // Midpoint = 50% of the distance from entry toward TP1.
+  // SL is completely static before this level — no early moves.
+  // Once midpoint is crossed, SL locks to entry.
+  if(!tr.beDone){
+    const midpoint=tr.dir==="BUY"
+      ?tr.entry+(tr.tp1-tr.entry)*0.50   // halfway from entry up to TP1
+      :tr.entry-(tr.entry-tr.tp1)*0.50;  // halfway from entry down to TP1
+    const atMidpoint=tr.dir==="BUY"?(price>=midpoint):(price<=midpoint);
+    if(atMidpoint){
+      tr.beDone=true;
+      // BUY:  SL moves up to entry (was below entry)
+      // SELL: SL moves down to entry (was above entry)
+      if(tr.dir==="BUY")  tr.sl=+tr.entry.toFixed(2);
+      if(tr.dir==="SELL") tr.sl=+tr.entry.toFixed(2);
+    }
+  }
+
+  // ── ALWAYS track the running peak/trough — even before TP1 ──────
+  // This is critical: if we only update highWater inside the p1Done block,
+  // then when TP1 fires highWater is still at entry, and the trail starts
+  // from entry-trD (below SL) and never advances — that IS the bumper-to-bumper bug.
+  // By tracking it continuously, the trail starts from the TRUE peak immediately.
+  if(tr.dir==="BUY"){
+    tr.highWater=tr.highWater!=null?Math.max(tr.highWater,price):price;
+  }else{
+    tr.lowWater=tr.lowWater!=null?Math.min(tr.lowWater,price):price;
+  }
+
+  // TRAILING STOP: ratchet — only ever moves in the profitable direction.
+  // Activates ONLY after TP1 is hit (p1Done). SL is frozen before that.
+  //   Phase A (TP1→TP2):  1.5× ATR — wide enough to let the move develop
+  //   Phase B (TP2→TP3):  1.0× ATR — tightening to protect gains
+  //   Phase C (post-TP3): 0.6× ATR — locked in, room to extend
+  if(tr.p1Done){
+    let trailMult;
+    if(tr.p3Done)      trailMult=0.60;
+    else if(tr.p2Done) trailMult=1.00;
+    else               trailMult=1.50;
+
+    const minTrail=isBTC?price*0.0015:effectiveATR*0.40;
+    const trD=Math.max(effectiveATR*trailMult, minTrail);
+
+    if(tr.dir==="BUY"){
+      const ns=+(tr.highWater-trD).toFixed(2);
+      // Ratchet: SL only ever moves up
+      if(ns>tr.sl){tr.sl=ns;tr.trailing=true;}
+    }else{
+      const ns=+(tr.lowWater+trD).toFixed(2);
+      // Ratchet: SL only ever moves down
+      if(ns<tr.sl){tr.sl=ns;tr.trailing=true;}
+    }
+  }
+
+  return tr;
+}
+
+function checkExit(t, price){
+  const{dir,tp1,tp2,tp3,sl,p1Done,p2Done,p3Done,trailing}=t;
+  // Partial close sizes: leave the bulk of position running.
+  //   TP1: close 25% (75% live) - SL moves to entry+buffer
+  //   TP2: close 25% (50% live) - SL locks at TP1
+  //   TP3: close 35% (15% live) - tight trail targets TP4
+  //   TP4: close 100% remaining
+  // Old 40/40/50 splits killed runners by TP3.
+
+  if(dir==="BUY"){
+    if(!p1Done&&price>=tp1)return{result:"TP1",exitPrice:tp1,partial:true,pct:0.25};
+    if(p1Done&&!p2Done&&price>=tp2)return{result:"TP2",exitPrice:tp2,partial:true,pct:0.25};
+    if(p2Done&&!p3Done&&price>=tp3)return{result:"TP3🏆",exitPrice:tp3,partial:true,pct:0.35};
+    if(p3Done&&price>=tp3*1.005)return{result:"TP4🚀",exitPrice:price,partial:false,pct:1.0};
+    if(price<=sl)return{result:trailing?"TRAIL":"SL",exitPrice:sl,partial:false,pct:1.0};
+  }else{
+    if(!p1Done&&price<=tp1)return{result:"TP1",exitPrice:tp1,partial:true,pct:0.25};
+    if(p1Done&&!p2Done&&price<=tp2)return{result:"TP2",exitPrice:tp2,partial:true,pct:0.25};
+    if(p2Done&&!p3Done&&price<=tp3)return{result:"TP3🏆",exitPrice:tp3,partial:true,pct:0.35};
+    if(p3Done&&price<=tp3*0.995)return{result:"TP4🚀",exitPrice:price,partial:false,pct:1.0};
+    if(price>=sl)return{result:trailing?"TRAIL":"SL",exitPrice:sl,partial:false,pct:1.0};
+  }
+  return null;
+}
+
+// News fetch
+async function fetchNews(){
+  try{
+    const r=await fetchWithTimeout("https://cdn-nfs.faireconomy.media/ff_calendar_thisweek.json",5000);
+    if(!r.ok)throw 0;const d=await r.json();
+    return d.filter(e=>(e.country==="USD"||(e.title||"").toLowerCase().includes("gold"))&&(e.impact==="High"||e.impact==="Medium"))
+      .map(e=>({title:e.title,date:e.date,impact:e.impact,forecast:e.forecast,actual:e.actual,
+        dir:e.actual&&e.forecast?(parseFloat(e.actual)>parseFloat(e.forecast)?"SELL":"BUY"):null}));
+  }catch{return[];}
+}
+
+// ── BACKTEST CONTROLS — collapsible panel (must be a real component to use useState) ──
+function BtControls({btRunning,setBtRunning,replayMode,setReplayMode,replaySpeed,setReplaySpeed,rReplaySpeed,btIdx,btCandles,replayStep}){
+  const [ctrlOpen,setCtrlOpen]=useState(false);
+  const speedLabel=replaySpeed===500?"Normal":replaySpeed===50?"Fast":"V.Fast";
+  return(
+    <div style={{flexShrink:0}}>
+      <div style={{display:"flex",gap:"6px",alignItems:"center",background:PANEL,
+        borderRadius:ctrlOpen?"8px 8px 0 0":"8px",border:`1px solid ${PURPLE}30`,
+        padding:"5px 10px"}}>
+        <button onClick={()=>setBtRunning(r=>!r)} style={{padding:"4px 12px",borderRadius:"5px",
+          background:btRunning?PURPLE+"22":PURPLE,border:`1px solid ${PURPLE}`,
+          color:btRunning?PURPLE:TEXT,fontSize:"10px",fontWeight:"700",cursor:"pointer"}}>
+          {btRunning?"⏸":"▶ Play"}
+        </button>
+        {replayMode==="step"&&(
+          <button onClick={()=>replayStep(btCandles)} style={{padding:"4px 10px",borderRadius:"5px",
+            background:"#1a1a2a",border:`1px solid ${BORDER}`,color:MUTED,fontSize:"10px",cursor:"pointer"}}>
+            ▶|
+          </button>
+        )}
+        <span style={{fontSize:"8px",color:DIM,fontFamily:"'JetBrains Mono',monospace",flex:1}}>
+          {btIdx}/{btCandles.length} · {speedLabel}
+        </span>
+        <button onClick={()=>setCtrlOpen(o=>!o)} style={{padding:"3px 8px",borderRadius:"4px",
+          background:ctrlOpen?PURPLE+"22":"transparent",border:`1px solid ${ctrlOpen?PURPLE:BORDER}`,
+          color:ctrlOpen?PURPLE:DIM,fontSize:"9px",cursor:"pointer"}}>
+          ⚙{ctrlOpen?" ▲":" ▼"}
+        </button>
+      </div>
+      {ctrlOpen&&(
+        <div style={{background:PANEL,borderRadius:"0 0 8px 8px",border:`1px solid ${PURPLE}30`,
+          borderTop:"none",padding:"8px 10px",display:"flex",flexDirection:"column",gap:"8px"}}>
+          <div style={{display:"flex",gap:"4px",alignItems:"center"}}>
+            <span style={{fontSize:"8px",color:DIM,marginRight:"2px",flexShrink:0}}>Mode:</span>
+            {["step","auto","signal"].map(rm=>(
+              <button key={rm} onClick={()=>setReplayMode(rm)} style={{padding:"3px 8px",borderRadius:"4px",
+                fontSize:"9px",cursor:"pointer",border:`1px solid ${replayMode===rm?PURPLE:BORDER}`,
+                background:replayMode===rm?PURPLE+"22":"transparent",color:replayMode===rm?PURPLE:DIM}}>
+                {rm==="step"?"Step":rm==="auto"?"Auto":"Signal"}
+              </button>
+            ))}
+          </div>
+          {replayMode==="auto"&&(
+            <div style={{display:"flex",gap:"6px",alignItems:"center"}}>
+              <span style={{fontSize:"8px",color:DIM,marginRight:"2px",flexShrink:0}}>Speed:</span>
+              {[
+                {label:"Normal",ms:500,desc:"Real pace"},
+                {label:"Fast",ms:50,desc:"10×"},
+                {label:"V.Fast",ms:10,desc:"50×"},
+              ].map(({label,ms,desc})=>(
+                <button key={ms} onClick={()=>{setReplaySpeed(ms);rReplaySpeed.current=ms;}}
+                  style={{flex:1,padding:"5px 4px",borderRadius:"6px",fontSize:"9px",fontWeight:"700",
+                    cursor:"pointer",border:`1px solid ${replaySpeed===ms?PURPLE:BORDER}`,
+                    background:replaySpeed===ms?PURPLE+"22":"transparent",
+                    color:replaySpeed===ms?PURPLE:DIM,textAlign:"center",lineHeight:"1.4"}}>
+                  {label}<br/><span style={{fontSize:"7px",opacity:0.7}}>{desc}</span>
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ── CHART COMPONENT — Scrollable, clean candles, prev+current day ──
+function Chart({candles,trade,livePrice,height=320,replayIdx=null}){
+  const scrollRef=useRef(null);
+  const userScrolled=useRef(false);
+  const lastCandleCount=useRef(0);
+
+  // Candle display settings
+  const CANDLE_W=9;   // wider = more readable on mobile
+  const BODY_W=6;
+  const LABEL_W=56;
+  const PRICE_W=68;
+
+  // Show all candles (prev+today) up to 400
+  const vis=candles.slice(-400);
+
+  // Auto-scroll to right edge whenever new candles arrive, unless user scrolled away
+  useEffect(()=>{
+    const el=scrollRef.current;
+    if(!el)return;
+    if(!userScrolled.current){
+      el.scrollLeft=el.scrollWidth;
+    }
+    lastCandleCount.current=vis.length;
+  },[vis.length]);
+
+  // Reset userScrolled when user scrolls back to right edge
+  const onScroll=()=>{
+    const el=scrollRef.current;
+    if(!el)return;
+    const atRight=el.scrollWidth-el.scrollLeft-el.clientWidth<30;
+    if(atRight)userScrolled.current=false;
+    else userScrolled.current=true;
+  };
+
+  if(vis.length<1)return(
+    <div style={{height,background:"#0a0a0e",borderRadius:"10px",border:`1px solid ${BORDER}`,
+      display:"flex",alignItems:"center",justifyContent:"center",color:DIM,fontSize:"11px"}}>
+      Waiting for candle data...
+    </div>
+  );
+
+  const totalW=Math.max(vis.length*CANDLE_W+LABEL_W+PRICE_W+20, 360);
+  const H=height;
+  const pad={t:12,b:24,l:LABEL_W,r:PRICE_W};
+
+  // ── Price scale: candles ONLY define the range ──
+  // Trade lines are clamped to the chart area — they never compress candles
+  const candleP=[];
+  vis.forEach(c=>{candleP.push(c.high);candleP.push(c.low);});
+  if(livePrice>0)candleP.push(livePrice);
+  const rawLo=Math.min(...candleP), rawHi=Math.max(...candleP);
+  const margin=Math.max((rawHi-rawLo)*0.15, 2); // 15% padding min 2pts — wicks never touch border
+  const lo=rawLo-margin, hi=rawHi+margin, rng=hi-lo||1;
+
+  const py=p=>pad.t+((hi-p)/rng)*(H-pad.t-pad.b);
+  const px=i=>pad.l+(i+0.5)*CANDLE_W;
+  // Clamp y so trade lines that fall outside the candle range pin to the edge instead of vanishing
+  const pyClamp=p=>{
+    const raw=py(p);
+    return Math.max(pad.t+1, Math.min(H-pad.b-1, raw));
+  };
+  const pyInRange=p=>{const y=py(p);return y>=pad.t-1&&y<=H-pad.b+1;};
+
+  // Day boundaries — where UTC date changes
+  const dayBounds=[];
+  for(let i=1;i<vis.length;i++){
+    if(vis[i].ts&&vis[i-1].ts){
+      if(new Date(vis[i-1].ts).getUTCDate()!==new Date(vis[i].ts).getUTCDate())
+        dayBounds.push(i);
+    }
+  }
+
+  // Price grid — 5-7 lines
+  const rawStep=(hi-lo)/6;
+  const magnitude=Math.pow(10,Math.floor(Math.log10(rawStep)));
+  const step=Math.ceil(rawStep/magnitude)*magnitude||1;
+  const gridLines=[];
+  for(let p=Math.ceil(lo/step)*step;p<=hi;p=+(p+step).toFixed(2)){
+    const y=py(p);
+    if(y>=pad.t-2&&y<=H-pad.b+2)gridLines.push({p,y});
+  }
+
+  const hLine=(p,col,lbl,solid=false,thick=0.8,glow=false)=>{
+    if(p==null)return null;
+    const y=py(p);
+    if(y<0||y>H)return null;
+    return(<g key={lbl+p}>
+      <line x1={pad.l} x2={totalW-pad.r} y1={y} y2={y} stroke={col} strokeWidth={thick}
+        strokeDasharray={solid?"none":"5,3"} opacity="0.70"/>
+      <rect x={totalW-pad.r+2} y={y-6} width={pad.r-4} height={12} fill={col+"18"} rx="2"
+        stroke={col} strokeWidth="0.5" opacity="0.8"/>
+      <text x={totalW-pad.r+4} y={y+1} fill={col} fontSize="6"
+        fontFamily="'JetBrains Mono',monospace" fontWeight="600" dominantBaseline="middle">{lbl} {(+p).toFixed(2)}</text>
+    </g>);
+  };
+
+  // MT5-style trade lines: solid coloured lines with price labels on right side
+  // MT5 colour scheme: Buy=blue entry, Sell=red entry, SL=red dashed, TP=green
+  const MT5_ENTRY_BUY="#2196F3";  // MT5 blue for buy entry
+  const MT5_ENTRY_SELL="#F44336"; // MT5 red for sell entry
+  const MT5_SL="#FF3B30";         // MT5 red for stop loss
+  const MT5_TP1="#4CAF50";        // MT5 green TP1
+  const MT5_TP2="#66BB6A";        // MT5 green TP2 (lighter)
+  const MT5_TP3="#A5D6A7";        // MT5 green TP3 (lightest)
+  const MT5_TRAIL="#FFC107";      // MT5 amber for trailing stop
+
+  const mt5Line=(p,col,lbl,price,dashed=false)=>{
+    if(p==null)return null;
+    const yRaw=py(p);
+    const clamped=yRaw<pad.t+1||yRaw>H-pad.b-1;
+    const y=pyClamp(p);
+    const lblW=52;
+    const arrow=clamped?(yRaw<pad.t+1?"▲":"▼"):"";
+    return(<g key={lbl+p}>
+      {/* MT5-style: 1px line, no glow, clean */}
+      <line x1={pad.l} x2={totalW-pad.r} y1={y} y2={y}
+        stroke={col} strokeWidth={clamped?0.8:1}
+        strokeDasharray={clamped?"2,4":dashed?"4,3":"none"}
+        opacity={clamped?0.35:0.90}/>
+      {/* Compact price tag — right side, small filled box */}
+      <rect x={totalW-pad.r+1} y={y-7} width={lblW-2} height={14}
+        fill={col} rx="1" opacity={clamped?0.50:0.88}/>
+      {/* Single-line label+price, compact */}
+      <text x={totalW-pad.r+3} y={y+1} fill="#000" fontSize="6"
+        fontFamily="'JetBrains Mono',monospace" fontWeight="700"
+        dominantBaseline="middle">{lbl}{arrow} {(+price).toFixed(2)}</text>
+    </g>);
+  };
+
+  const last=vis[vis.length-1];
+  const lastY=pyClamp(last.close);
+  const lastCol=last.bull?GREEN:RED;
+
+  return(
+    <div style={{borderRadius:"10px",border:`1px solid ${BORDER}`,overflow:"hidden",background:"#0a0a0e",
+      display:"flex",flexDirection:"column"}}>
+
+      {/* Header */}
+      <div style={{display:"flex",gap:"8px",padding:"5px 10px",borderBottom:`1px solid ${BORDER}22`,
+        alignItems:"center",flexShrink:0,background:"#0c0c10"}}>
+        <span style={{fontSize:"8px",color:GREEN,fontFamily:"'JetBrains Mono',monospace",fontWeight:"700"}}>● BULL</span>
+        <span style={{fontSize:"8px",color:RED,fontFamily:"'JetBrains Mono',monospace",fontWeight:"700"}}>● BEAR</span>
+        {dayBounds.length>0&&<span style={{fontSize:"8px",color:GOLD+"aa",fontFamily:"'JetBrains Mono',monospace"}}>
+          | {dayBounds.length+1} day{dayBounds.length>0?"s":""} shown
+        </span>}
+        {livePrice>0&&<span style={{fontSize:"8px",color:LIVE_COL,fontFamily:"'JetBrains Mono',monospace",
+          fontWeight:"700",animation:"blink 1.5s infinite"}}>📡 {livePrice.toFixed(2)}</span>}
+        <span style={{marginLeft:"auto",fontSize:"8px",color:DIM,fontFamily:"'JetBrains Mono',monospace"}}>
+          {vis.length} bars · ←scroll→
+        </span>
+      </div>
+
+      {/* Scrollable SVG — the key: overflow on THIS div, not the parent */}
+      <div
+        ref={scrollRef}
+        onScroll={onScroll}
+        style={{
+          overflowX:"scroll",
+          overflowY:"hidden",
+          WebkitOverflowScrolling:"touch",
+          touchAction:"pan-x",         // critical for mobile horizontal scroll
+          cursor:"grab",
+          flexShrink:0,
+        }}>
+        <svg width={totalW} height={H} style={{display:"block"}}>
+          <rect width={totalW} height={H} fill="#0a0a0e"/>
+
+          {/* Prev day shading */}
+          {dayBounds.length>0&&(()=>{
+            const lb=dayBounds[dayBounds.length-1];
+            const x2=px(lb)-CANDLE_W*0.5;
+            return(<>
+              <rect x={pad.l} y={pad.t} width={Math.max(0,x2-pad.l)}
+                height={H-pad.t-pad.b} fill="#ffffff" opacity="0.02"/>
+              <rect x={x2} y={pad.t} width={Math.max(0,totalW-pad.r-x2)}
+                height={H-pad.t-pad.b} fill="#60a5fa" opacity="0.02"/>
+            </>);
+          })()}
+
+          {/* Grid lines */}
+          {gridLines.map(({p,y})=>(
+            <g key={p}>
+              <line x1={pad.l} x2={totalW-pad.r} y1={y} y2={y}
+                stroke={BORDER} strokeWidth="0.5" opacity="0.6"/>
+              <text x={pad.l-4} y={y} fill={DIM} fontSize="7"
+                fontFamily="'JetBrains Mono',monospace" textAnchor="end"
+                dominantBaseline="middle">{p.toFixed(2)}</text>
+            </g>
+          ))}
+
+          {/* Day boundary verticals */}
+          {dayBounds.map(i=>{
+            const x=px(i)-CANDLE_W*0.5;
+            const label=vis[i]?.ts?new Date(vis[i].ts).toLocaleDateString("en-US",{month:"short",day:"numeric"}):"";
+            return(<g key={i}>
+              <line x1={x} x2={x} y1={pad.t} y2={H-pad.b}
+                stroke={GOLD} strokeWidth="1" strokeDasharray="4,4" opacity="0.4"/>
+              <text x={x+3} y={pad.t+10} fill={GOLD} fontSize="7.5"
+                fontFamily="'JetBrains Mono',monospace" opacity="0.7">{label}</text>
+            </g>);
+          })}
+
+          {/* MT5-style trade level lines drawn on chart */}
+          {trade&&<>
+            {mt5Line(trade.tp3,MT5_TP3,trade.p3Done?"TP3✓":"TP3",trade.tp3,true)}
+            {mt5Line(trade.tp2,MT5_TP2,trade.p2Done?"TP2✓":"TP2",trade.tp2,true)}
+            {mt5Line(trade.tp1,MT5_TP1,trade.p1Done?"TP1✓":"TP1",trade.tp1,true)}
+            {mt5Line(trade.sl,trade.trailing?MT5_TRAIL:MT5_SL,trade.trailing?"TRAIL":"SL",trade.sl,false)}
+            {mt5Line(trade.entry,trade.dir==="BUY"?MT5_ENTRY_BUY:MT5_ENTRY_SELL,trade.dir==="BUY"?"BUY":"SELL",trade.entry,false)}
+          </>}
+
+          {/* ── CANDLES ── */}
+          {vis.map((c,i)=>{
+            const x=px(i);
+            const bull=c.bull!==undefined?c.bull:c.close>=c.open;
+            const col=bull?GREEN:RED;
+            const yH=py(c.high), yL=py(c.low);
+            const yO=py(c.open), yC=py(c.close);
+            const bodyTop=Math.min(yO,yC);
+            const bodyH=Math.max(Math.abs(yO-yC),1.5);
+            const isLive=c.forming===true;
+            const isLast=i===vis.length-1;
+            return(
+              <g key={c.ts||i}>
+                {/* Wick */}
+                <line x1={x} x2={x} y1={yH} y2={yL}
+                  stroke={col} strokeWidth="1.2" opacity={isLive?0.6:0.95}/>
+                {/* Body */}
+                <rect
+                  x={x-BODY_W/2} y={bodyTop}
+                  width={BODY_W} height={bodyH}
+                  fill={bull?(isLive?col+"66":col):(isLive?col+"88":col)}
+                  stroke={col} strokeWidth={isLive?"0.8":"0"}
+                  rx="0.5" opacity={isLive?0.7:0.95}/>
+                {/* Live forming candle marker */}
+                {isLive&&<line x1={x} x2={x} y1={pad.t} y2={H-pad.b}
+                  stroke={col} strokeWidth="0.5" strokeDasharray="2,6" opacity="0.3"/>}
+              </g>
+            );
+          })}
+
+          {/* Current price line — MT5 style: thin dashed, small tag */}
+          <line x1={pad.l} x2={totalW-pad.r} y1={lastY} y2={lastY}
+            stroke={lastCol} strokeWidth="0.8" strokeDasharray="2,3" opacity="0.55"/>
+          <rect x={totalW-pad.r+1} y={lastY-7} width={pad.r-3} height={14} fill={lastCol} rx="1"/>
+          <text x={totalW-pad.r+3} y={lastY+1} fill="#000" fontSize="6.5"
+            fontFamily="'JetBrains Mono',monospace" fontWeight="700"
+            dominantBaseline="middle">{last.close.toFixed(2)}</text>
+
+          {/* Live price line (if different from last candle) */}
+          {livePrice>0&&Math.abs(livePrice-last.close)>0.01&&(()=>{
+            const ly=pyClamp(livePrice);
+            return(<g>
+              <line x1={pad.l} x2={totalW-pad.r} y1={ly} y2={ly}
+                stroke={LIVE_COL} strokeWidth="1" strokeDasharray="2,2" opacity="0.85"/>
+              <rect x={totalW-pad.r+1} y={ly-7} width={pad.r-3} height={14} fill={LIVE_COL} rx="1"/>
+              <text x={totalW-pad.r+3} y={ly+1} fill="#000" fontSize="6.5"
+                fontFamily="'JetBrains Mono',monospace" fontWeight="700"
+                dominantBaseline="middle">{livePrice.toFixed(2)}</text>
+            </g>);
+          })()}
+
+        </svg>
+      </div>
+
+      {/* Footer */}
+      <div style={{display:"flex",gap:"8px",padding:"3px 10px",borderTop:`1px solid ${BORDER}22`,
+        flexWrap:"wrap",background:"#080809",flexShrink:0}}>
+        {vis[0]?.ts&&<span style={{fontSize:"8px",color:DIM,fontFamily:"'JetBrains Mono',monospace"}}>
+          {fmtDateShort(vis[0].ts)} → {fmtDateShort(vis[vis.length-1].ts)}
+        </span>}
+        <span style={{fontSize:"8px",color:DIM,fontFamily:"'JetBrains Mono',monospace",marginLeft:"auto"}}>
+          ATR {calcATR(vis).toFixed(2)}
+        </span>
+      </div>
+    </div>
+  );
+}
+
+// ── EQUITY CURVE ───────────────────────────────────────────────────
+function EquityCurve({hist,startBal}){
+  if(!hist||hist.length<2)return(
+    <div style={{height:"60px",display:"flex",alignItems:"center",justifyContent:"center",fontSize:"9px",color:DIM}}>Building equity curve…</div>
+  );
+  const W=680,H=60,lo=Math.min(...hist,startBal-1),hi=Math.max(...hist,startBal+1),rng=hi-lo||1;
+  const pts=hist.map((v,i)=>`${(i/(hist.length-1))*W},${H-4-((v-lo)/rng*(H-12)+4)}`).join(" ");
+  const col=hist[hist.length-1]>=startBal?GREEN:RED;
+  const lastY=H-4-((hist[hist.length-1]-lo)/rng*(H-12)+4);
+  const startY=H-4-((startBal-lo)/rng*(H-12)+4);
+  return(
+    <div style={{background:"#0a0a0e",borderRadius:"6px",overflow:"hidden",border:`1px solid ${BORDER}`}}>
+      <svg viewBox={`0 0 ${W} ${H}`} style={{width:"100%",display:"block"}} preserveAspectRatio="none">
+        <defs><linearGradient id="eqg" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor={col} stopOpacity="0.20"/>
+          <stop offset="100%" stopColor={col} stopOpacity="0.01"/>
+        </linearGradient></defs>
+        <line x1="0" x2={W} y1={startY} y2={startY} stroke={DIM} strokeWidth="0.6" strokeDasharray="4,3" opacity="0.5"/>
+        <polygon points={`0,${H} ${pts} ${W},${H}`} fill="url(#eqg)"/>
+        <polyline points={pts} fill="none" stroke={col} strokeWidth="1.8"/>
+        <circle cx={W} cy={lastY} r="3.5" fill={col}/>
+      </svg>
+    </div>
+  );
+}
+
+function StrengthBar({pct}){
+  const col=pct>=90?GOLD:pct>=70?GREEN:pct>=50?BLUE:MUTED;
+  return(
+    <div style={{display:"flex",alignItems:"center",gap:"6px"}}>
+      <div style={{flex:1,height:"4px",background:"#1a1a1a",borderRadius:"2px",overflow:"hidden"}}>
+        <div style={{height:"100%",width:`${pct}%`,background:col,transition:"width .4s",borderRadius:"2px"}}/>
+      </div>
+      <span style={{fontSize:"9px",fontWeight:"700",color:col,fontFamily:"'JetBrains Mono',monospace",minWidth:"28px",textAlign:"right"}}>{pct}%</span>
+    </div>
+  );
+}
+
+function VoteBar({buyVotes,sellVotes}){
+  const total=buyVotes+sellVotes||1;
+  const bPct=Math.round(buyVotes/total*100);
+  const dir=buyVotes>=sellVotes?"BUY":"SELL";
+  const col=dir==="BUY"?GREEN:RED;
+  return(
+    <div style={{display:"flex",alignItems:"center",gap:"5px",flexShrink:0}}>
+      <span style={{fontSize:"7px",color:col,fontFamily:"'JetBrains Mono',monospace",fontWeight:"700",whiteSpace:"nowrap"}}>
+        {dir} {Math.max(buyVotes,sellVotes)}/16
+      </span>
+      <div style={{display:"flex",height:"3px",width:"36px",borderRadius:"2px",overflow:"hidden",background:"#1a1a1a",flexShrink:0}}>
+        <div style={{width:`${bPct}%`,background:GREEN}}/>
+        <div style={{width:`${100-bPct}%`,background:RED}}/>
+      </div>
+    </div>
+  );
+}
+
+function MTFBadge({bias}){
+  if(bias===0)return<span style={{fontSize:"8px",color:DIM,padding:"1px 5px",background:"#111",borderRadius:"3px",fontFamily:"'JetBrains Mono',monospace"}}>HTF neutral</span>;
+  const col=bias>0?GREEN:RED,label=bias>0?"HTF BULL ↑":"HTF BEAR ↓";
+  return<span style={{fontSize:"8px",color:col,padding:"1px 5px",background:col+"15",border:`1px solid ${col}30`,borderRadius:"3px",fontWeight:"700",fontFamily:"'JetBrains Mono',monospace"}}>{label}</span>;
+}
+
+function SpreadPill({spread,inst}){
+  const limit=SPREAD_LIMITS[inst||"XAUUSD"]??MAX_SPREAD;
+  const ok=spread<=limit*0.5;
+  const wide=spread>limit&&spread<=limit*3; // absorbed — yellow warning
+  const bad=spread>limit*3;                 // catastrophic — red hard block
+  const col=bad?RED:wide?GOLD:GREEN;
+  const lbl=bad?"BAD":wide?"WIDE":"SPD";
+  return(
+    <div style={{padding:"2px 7px",borderRadius:"10px",fontSize:"8px",fontFamily:"'JetBrains Mono',monospace",
+      background:col+"15",border:`1px solid ${col}30`,color:col}}>
+      {lbl} {(+spread||0).toFixed(2)}
+    </div>
+  );
+}
+
+function HeartbeatDot({lastFetchTime}){
+  const age=lastFetchTime?Math.floor((Date.now()-lastFetchTime)/1000):999;
+  const ok=age<20,warn=age<45,col=ok?GREEN:warn?GOLD:RED;
+  return<div style={{width:"7px",height:"7px",borderRadius:"50%",background:col,flexShrink:0,animation:ok?"pulse 2s infinite":"none"}}/>;
+}
+
+function LockToast({amount,onDone}){
+  useEffect(()=>{const t=setTimeout(onDone,5000);return()=>clearTimeout(t);},[]);
+  const released=+(amount*0.10).toFixed(2);
+  const locked=+(amount*0.90).toFixed(2);
+  return(
+    <div style={{position:"fixed",top:"80px",left:"50%",transform:"translateX(-50%)",zIndex:200,
+      background:GOLD,color:"#000",borderRadius:"12px",padding:"12px 24px",fontWeight:"700",
+      fontSize:"14px",fontFamily:"'JetBrains Mono',monospace",animation:"goldBurst .5s ease, slideIn .2s ease",
+      boxShadow:`0 8px 32px ${GOLD}55`,textAlign:"center",whiteSpace:"nowrap"}}>
+      🔒 ${amount.toFixed(2)} TARGET HIT
+      <div style={{fontSize:"10px",fontWeight:"600",marginTop:"4px",opacity:0.85}}>
+        🔐 ${locked.toFixed(2)} locked · 💰 ${released.toFixed(2)} released to balance
+      </div>
+    </div>
+  );
+}
+
+function InstallBanner(){
+  const [prompt,setPrompt]=useState(null);
+  const [dismissed,setDismissed]=useState(false);
+  const [isIOS,setIsIOS]=useState(false);
+  const [showIOS,setShowIOS]=useState(false);
+  useEffect(()=>{
+    // Android/Chrome — capture beforeinstallprompt
+    const handler=e=>{e.preventDefault();setPrompt(e);};
+    window.addEventListener('beforeinstallprompt',handler);
+    // iOS Safari — show manual instructions
+    const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)&&!window.MSStream;
+    const standalone=window.navigator.standalone;
+    if(ios&&!standalone){setIsIOS(true);}
+    return()=>window.removeEventListener('beforeinstallprompt',handler);
+  },[]);
+  if(dismissed)return null;
+  if(!prompt&&!isIOS)return null;
+  const install=async()=>{
+    if(prompt){await prompt.prompt();const r=await prompt.userChoice;if(r.outcome==='accepted')setDismissed(true);}
+    else if(isIOS)setShowIOS(true);
+  };
+  return(
+    <>
+    <div style={{position:"fixed",bottom:"16px",left:"50%",transform:"translateX(-50%)",zIndex:300,
+      background:"#1a1a20",border:`1px solid ${GOLD}40`,borderRadius:"12px",
+      padding:"10px 14px",display:"flex",alignItems:"center",gap:"10px",
+      boxShadow:"0 4px 24px #00000088",maxWidth:"340px",width:"calc(100% - 32px)",animation:"slideUp .3s ease"}}>
+      <span style={{fontSize:"22px",flexShrink:0}}>💰</span>
+      <div style={{flex:1,minWidth:0}}>
+        <div style={{fontSize:"11px",fontWeight:"700",color:GOLD}}>Install Money Heist</div>
+        <div style={{fontSize:"9px",color:DIM,marginTop:"1px"}}>Add to home screen for full-screen trading</div>
+      </div>
+      <button onClick={install} style={{padding:"6px 12px",borderRadius:"7px",background:GOLD,
+        border:"none",color:"#000",fontSize:"10px",fontWeight:"700",cursor:"pointer",flexShrink:0}}>
+        Install
+      </button>
+      <button onClick={()=>setDismissed(true)} style={{padding:"4px 7px",borderRadius:"6px",
+        background:"transparent",border:`1px solid ${BORDER}`,color:DIM,fontSize:"10px",cursor:"pointer",flexShrink:0}}>
+        ✕
+      </button>
+    </div>
+    {showIOS&&(
+      <div style={{position:"fixed",bottom:"72px",left:"50%",transform:"translateX(-50%)",zIndex:301,
+        background:"#1a1a20",border:`1px solid ${GOLD}40`,borderRadius:"12px",padding:"14px 16px",
+        maxWidth:"300px",width:"calc(100% - 32px)",animation:"slideUp .2s ease",boxShadow:"0 4px 24px #00000088"}}>
+        <div style={{fontSize:"11px",fontWeight:"700",color:GOLD,marginBottom:"8px"}}>Add to Home Screen</div>
+        <div style={{fontSize:"10px",color:TEXT,lineHeight:"1.7"}}>
+          1. Tap the <span style={{color:BLUE}}>Share</span> button (□↑) at the bottom of Safari<br/>
+          2. Scroll down and tap <span style={{color:BLUE}}>"Add to Home Screen"</span><br/>
+          3. Tap <span style={{color:GREEN}}>Add</span> — done! 🎉
+        </div>
+        <button onClick={()=>{setShowIOS(false);setDismissed(true);}} style={{marginTop:"10px",width:"100%",
+          padding:"7px",borderRadius:"7px",background:GOLD,border:"none",color:"#000",
+          fontSize:"10px",fontWeight:"700",cursor:"pointer"}}>Got it</button>
+      </div>
+    )}
+    </>
+  );
+}
+
+// ══════════════════════════════════════════════════════════════════
+//  updateLiveCandle — pure helper (defined OUTSIDE App, no closures)
+//  Updates the last forming candle in-place, or appends a new one.
+// ══════════════════════════════════════════════════════════════════
+function updateLiveCandle(prevCandles, price, ts){
+  if(!prevCandles.length)return prevCandles;
+  const last=prevCandles[prevCandles.length-1];
+  const minute=Math.floor(ts/60000)*60000;
+
+  // SAME minute AND last candle is the forming bar → update in place
+  if(last.forming===true && last.ts===minute){
+    return[
+      ...prevCandles.slice(0,-1),
+      {...last,high:Math.max(last.high,price),low:Math.min(last.low,price),
+       close:price,bull:price>=last.open,body:Math.abs(price-last.open),
+       range:Math.max(last.high,price)-Math.min(last.low,price),forming:true},
+    ];
+  }
+
+  // Last candle is a CLOSED historical bar (forming:false/undefined):
+  // Always open a fresh forming bar — never mutate history
+  if(!last.forming){
+    const newBar={ts:minute,open:price,high:price,low:price,close:price,
+      vol:0,bull:true,body:0,range:0,forming:true};
+    return[...prevCandles,newBar];
+  }
+
+  // Last candle IS forming but minute has rolled → close it, open new one
+  const closedPrev={...last,forming:false,bull:last.close>=last.open,
+    body:Math.abs(last.close-last.open),range:last.high-last.low};
+  const newCandle={ts:minute,open:last.close,high:price,low:price,close:price,
+    vol:0,bull:price>=last.close,body:0,range:0,forming:true};
+  return[...prevCandles.slice(0,-1),closedPrev,newCandle];
+}
+
+// ══════════════════════════════════════════════════════════════════
+//  MAIN APP
+// ══════════════════════════════════════════════════════════════════
+function App(){
+  const INIT_BAL=50;
+
+  // ── Mode: "backtest" | "forward" | "sim" ──────────────────────
+  const [mode,setMode]=useState("sim"); // sim=legacy sim, backtest=real candle replay, forward=live
+  const [instrument,setInstrument]=useState("XAUUSD"); // "XAUUSD" | "BTCUSD"
+  const rInstrument=useRef("XAUUSD");
+  const [btStatus,setBtStatus]=useState("");
+  const [btLoading,setBtLoading]=useState(false);
+  const [btCandles,setBtCandles]=useState([]); // all loaded 1M candles
+  const [btIdx,setBtIdx]=useState(0);          // current replay position
+  const [btRunning,setBtRunning]=useState(false);
+  const [replaySpeed,setReplaySpeed]=useState(500);// ms per bar in auto-play — default Normal
+  const [replayMode,setReplayMode]=useState("auto");// "auto"|"step"|"signal"
+  // MTF candle stacks built from 1M data
+  const [tfCandles,setTfCandles]=useState({m5:null,m15:null,h1:null,h4:null,d1:null});
+  const rTfCandles=useRef({m5:null,m15:null,h1:null,h4:null,d1:null});
+
+  // Backtest config
+  const [btRange,setBtRange]=useState("3months"); // "2weeks"|"1month"|"3months"|"6months"|"1year"|"2years"|"5years"
+
+  // Forward test / live — Deriv only
+  const [liveProvider,setLiveProvider]=useState("deriv");
+  const [liveStatus,setLiveStatus]=useState("");
+  const liveFeedRef=useRef(null);
+
+  // Live 1M candle builder from tick stream
+  const rLiveM1=useRef({ts:null,open:null,high:null,low:null,close:null,vol:0});
+  const rLiveCandles=useRef([]);
+
+  // Instrument selector open/close state
+  const [fxOpen,setFxOpen]=useState(false);
+  const [synOpen,setSynOpen]=useState(false);
+
+  // Core state
+  const [running,setRunning]=useState(false);
+  const [balance,setBalance]=useState(INIT_BAL);
+  const [startBal,setStartBal]=useState(INIT_BAL);
+  const [candles,setCandles]=useState([]);
+  const [trade,setTrade]=useState(null);
+  const [trade2,setTrade2]=useState(null);
+  const [log,setLog]=useState([]);
+  const [stats,setStats]=useState({w:0,l:0,pnl:0,tp3:0,total:0});
+  const [phase,setPhase]=useState("STANDBY");
+  const [status,setStatus]=useState("Choose mode below ↓");
+  const [livePrice,setLivePrice]=useState(0);
+  const [priceSource,setPriceSource]=useState(null);
+  const [lastFetchTs,setLastFetchTs]=useState(null);
+  const [orbRange,setOrbRange]=useState(null);
+  const [kLevels,setKLevels]=useState({pdh:null,pdl:null,asianH:null,asianL:null});
+  const [hourStats,setHourStats]=useState({});
+  const [newsEvents,setNewsEvents]=useState([]);
+  const [activeNews,setActiveNews]=useState(null);
+  const [tab,setTab]=useState("chart");
+  const [maxLoss,setMaxLoss]=useState(10);
+  const [minConf,setMinConf]=useState(2);
+  const [peakBal,setPeakBal]=useState(INIT_BAL);
+  const [dayStartBal,setDayStartBal]=useState(INIT_BAL);
+  const [mktStatus,setMktStatus]=useState("OPEN");
+  const [dayTrades,setDayTrades]=useState(0);
+  const [profitTarget,setProfitTarget]=useState(500);
+  const [lockedProfits,setLockedProfits]=useState(0);
+  const [showLockToast,setShowLockToast]=useState(false);
+  const [lockToastAmt,setLockToastAmt]=useState(0);
+  const [runHistory,setRunHistory]=useState([]);
+  const [showResetModal,setShowResetModal]=useState(false);
+  const [pendingReset,setPendingReset]=useState(null);
+  const [balInput,setBalInput]=useState("");
+  const [balFeedback,setBalFeedback]=useState("");
+  const [sessionSecs,setSessionSecs]=useState(0);
+  const [sessionRunning,setSessionRunning]=useState(false);
+  const [streak,setStreak]=useState({cur:0,dir:""});
+  const [equityHist,setEquityHist]=useState([INIT_BAL]);
+  const [sessPnl,setSessPnl]=useState({london:0,ny:0,tokyo:0});
+  const [liveSpread,setLiveSpread]=useState(0.30);
+  const [liveATR,setLiveATR]=useState(2.0);
+  const [lastSignalVotes,setLastSignalVotes]=useState(null);
+  const [lastMTFBias,setLastMTFBias]=useState(0);
+  const [liveLastFetch,setLiveLastFetch]=useState(null);
+  const [mktState,setMktState]=useState("NORMAL");     // TRENDING | RANGING | NORMAL
+  const [lastTradeMode,setLastTradeMode]=useState(null); // SNIPER | SCALP | BALANCED
+
+  const rCandles=useRef([]);
+  const rBalance=useRef(INIT_BAL);
+  const rStartBal=useRef(INIT_BAL);
+  const rTrade=useRef(null);
+  const rTrade2=useRef(null);
+  const rStats=useRef({w:0,l:0,pnl:0,tp3:0,total:0});
+  const rOrb=useRef(null);
+  const rOrbSet=useRef(false);
+  const rPeakBal=useRef(INIT_BAL);
+  const rDayStart=useRef(INIT_BAL);
+  const rDayTrades=useRef(0);
+  const rFakeLog=useRef([]);
+  const rSpread=useRef(0.30);
+  const rHourStats=useRef({});
+  const rKLevels=useRef({pdh:null,pdl:null,asianH:null,asianL:null});
+  const rAsianC=useRef([]);
+  const rNews=useRef([]);
+  const rActiveNews=useRef(null);
+  const rTrend=useRef(0.02);
+  const rLivePrice=useRef(null);
+  const rFetching=useRef(false);
+  const rRunning=useRef(false);
+  const rTickN=useRef(0);
+  const rMaxLoss=useRef(10);
+  const rMinConf=useRef(2);
+  const rLog=useRef([]);
+  const rStreak=useRef({cur:0,dir:""});
+  const rProfitTarget=useRef(500);
+  const rLockedProfits=useRef(0);
+  const rTargetHit=useRef(false);
+  const rAfterTarget=useRef(false);// true only during post-target cooldown
+  const rRunNum=useRef(1);
+  const rSessionSecs=useRef(0);
+  const rSessionStart=useRef(null);
+  const rEquityH=useRef([INIT_BAL]);
+  const rSessPnl=useRef({london:0,ny:0,tokyo:0});
+  const rLastTradeTs=useRef(Date.now());
+  const rBtIdx=useRef(0);
+  const rBtRunning=useRef(false);
+  const rReplaySpeed=useRef(10);
+  const rReplayMode=useRef("auto");
+  const rLiveProvider=useRef("deriv");
+  const rMode=useRef("sim"); // tracks current mode for processCandle chart updates
+  const rMktState=useRef("NORMAL"); // current market state: TRENDING/RANGING/NORMAL
+
+  useEffect(()=>{rMaxLoss.current=maxLoss;},[maxLoss]);
+  useEffect(()=>{rMinConf.current=minConf;},[minConf]);
+  useEffect(()=>{rProfitTarget.current=profitTarget;},[profitTarget]);
+  useEffect(()=>{rRunning.current=running;},[running]);
+  useEffect(()=>{rBtRunning.current=btRunning;},[btRunning]);
+  useEffect(()=>{rReplaySpeed.current=replaySpeed;},[replaySpeed]);
+  useEffect(()=>{rReplayMode.current=replayMode;},[replayMode]);
+  useEffect(()=>{rLiveProvider.current=liveProvider;},[liveProvider]);
+  useEffect(()=>{rMode.current=mode;},[mode]);
+
+  // Session timer
+  useEffect(()=>{
+    if(!sessionRunning)return;
+    const iv=setInterval(()=>{rSessionSecs.current++;setSessionSecs(rSessionSecs.current);},1000);
+    return()=>clearInterval(iv);
+  },[sessionRunning]);
+
+  const pushLog=useCallback(e=>{
+    rLog.current=[e,...rLog.current].slice(0,500);setLog([...rLog.current]);
+  },[]);
+
+  const checkProfitTarget=useCallback(()=>{
+    if(rTargetHit.current)return;
+    const target=rStartBal.current+rProfitTarget.current;
+    if(rBalance.current>=target){
+      rTargetHit.current=true;
+      rAfterTarget.current=true;
+      rLastTradeTs.current=Date.now();
+      const locked=rProfitTarget.current;
+
+      // ── Feature 3: 10% of locked profits released to trading balance ──
+      // 90% is permanently locked (withdrawn). 10% rolls into the next run.
+      const released=+(locked*0.10).toFixed(2);
+      const permanentlyLocked=+(locked*0.90).toFixed(2);
+      rLockedProfits.current=+(rLockedProfits.current+permanentlyLocked).toFixed(2);
+      setLockedProfits(rLockedProfits.current);
+      setLockToastAmt(locked);setShowLockToast(true);
+
+      // New trading balance = starting balance + 10% of this target
+      const newTradingBal=+(rStartBal.current+released).toFixed(2);
+      rBalance.current=newTradingBal;
+      rDayStart.current=newTradingBal;
+      rPeakBal.current=newTradingBal;
+      setBalance(newTradingBal);setDayStartBal(newTradingBal);setPeakBal(newTradingBal);
+
+      // Close any open trade immediately when target hit
+      if(rTrade.current){rTrade.current=null;setTrade(null);}
+      if(rTrade2.current){rTrade2.current=null;setTrade2(null);}
+      setTimeout(()=>{rTargetHit.current=false;},500);
+    }
+  },[]);
+
+  const applyBalance=useCallback(()=>{
+    const v=parseFloat(balInput);if(!v||v<=0||v>1000000){setBalFeedback("❌ Invalid");return;}
+    rBalance.current=+v.toFixed(2);rStartBal.current=+v.toFixed(2);rDayStart.current=+v.toFixed(2);
+    rPeakBal.current=Math.max(rPeakBal.current,v);
+    setBalance(+v.toFixed(2));setStartBal(+v.toFixed(2));setDayStartBal(+v.toFixed(2));
+    setBalInput("");setBalFeedback(`✅ $${v.toFixed(2)}`);setTimeout(()=>setBalFeedback(""),3000);
+  },[balInput]);
+
+  const quickBal=useCallback(v=>{
+    rBalance.current=v;rStartBal.current=v;rDayStart.current=v;rPeakBal.current=Math.max(rPeakBal.current,v);
+    setBalance(v);setStartBal(v);setDayStartBal(v);setBalFeedback(`✅ $${v}`);setTimeout(()=>setBalFeedback(""),2500);
+  },[]);
+
+  function resetAllState(newBal,keepCandles){
+    const nb=newBal||rStartBal.current;
+    rBalance.current=nb;rTrade.current=null;rTrade2.current=null;rStats.current={w:0,l:0,pnl:0,tp3:0,total:0};
+    rOrb.current=null;rOrbSet.current=false;rPeakBal.current=nb;rDayStart.current=nb;
+    rDayTrades.current=0;rFakeLog.current=[];rHourStats.current={};
+    rKLevels.current={pdh:null,pdl:null,asianH:null,asianL:null};
+    rAsianC.current=[];rTrend.current=0.02;rTickN.current=0;rLog.current=[];
+    rStreak.current={cur:0,dir:""};rSessionSecs.current=0;rSessionStart.current=null;
+    rTargetHit.current=false;rEquityH.current=[nb];rSessPnl.current={london:0,ny:0,tokyo:0};
+    rLastTradeTs.current=0;rLockedProfits.current=0;// 0 = no cooldown on fresh start
+    if(!keepCandles){rCandles.current=[];}
+    setBalance(nb);setTrade(null);setTrade2(null);setLog([]);setStats({w:0,l:0,pnl:0,tp3:0,total:0});
+    setOrbRange(null);setDayTrades(0);setKLevels({pdh:null,pdl:null,asianH:null,asianL:null});
+    setPhase("STANDBY");setPeakBal(nb);setDayStartBal(nb);setHourStats({});setActiveNews(null);
+    setStreak({cur:0,dir:""});setSessionSecs(0);setEquityHist([nb]);
+    setSessPnl({london:0,ny:0,tokyo:0});setLockedProfits(0);setLastSignalVotes(null);
+    if(!keepCandles){setCandles([]);}
+  }
+
+  // ── CORE TRADE PROCESSOR (shared by all modes) ──────────────────
+  function processCandle(candle,spreadOverride){
+    _currentInst=rInstrument.current; // keep global in sync for inDead / masterSignal
+    const newC=[...rCandles.current,candle].slice(-800);
+    rCandles.current=newC;
+    const price=candle.close;
+    const hour=candle.ts?new Date(candle.ts).getUTCHours()+(new Date(candle.ts).getUTCMinutes()/60):nowGMT();
+    const spread=spreadOverride!=null?spreadOverride:rSpread.current;
+    const atr=calcATR(newC);
+    const currentATR=+atr.toFixed(2);
+    setLiveATR(currentATR);
+
+    // Update Asian candles
+    if(inAsian(hour))rAsianC.current=[...rAsianC.current,candle].slice(-200);
+
+    // Day roll
+    const isNewDay=candle.ts&&(new Date(candle.ts).getUTCHours()===0&&new Date(candle.ts).getUTCMinutes()<2);
+    if(isNewDay){
+      rDayStart.current=rBalance.current;rDayTrades.current=0;setDayTrades(0);
+      rOrbSet.current=false;rOrb.current=null;setOrbRange(null);
+      const l24=newC.slice(-1440);
+      rKLevels.current={pdh:Math.max(...l24.map(x=>x.high)),pdl:Math.min(...l24.map(x=>x.low)),
+        asianH:rAsianC.current.length?Math.max(...rAsianC.current.map(x=>x.high)):null,
+        asianL:rAsianC.current.length?Math.min(...rAsianC.current.map(x=>x.low)):null};
+      setKLevels({...rKLevels.current});rAsianC.current=[];
+    }
+
+    // ORB
+    if(hour>=13.5&&hour<14&&!rOrbSet.current&&newC.length>=5){
+      const l5=newC.slice(-5);
+      const orb={high:+Math.max(...l5.map(x=>x.high)).toFixed(2),low:+Math.min(...l5.map(x=>x.low)).toFixed(2)};
+      rOrb.current=orb;rOrbSet.current=true;setOrbRange(orb);
+    }
+    if(hour>=0&&hour<13.4&&rOrbSet.current){rOrbSet.current=false;rOrb.current=null;setOrbRange(null);}
+
+    const dayLossHit=(rBalance.current-rDayStart.current)<-(rDayStart.current*rMaxLoss.current/100);
+
+    // Fakeout detection
+    if(newC.length>=9){
+      const pv6H=Math.max(...newC.slice(-8,-1).map(x=>x.high)),pv6L=Math.min(...newC.slice(-8,-1).map(x=>x.low));
+      if(candle.high>pv6H&&candle.close<pv6H-(candle.high-pv6H)*0.28)rFakeLog.current.push({level:pv6H,dir:"BUY",t:Date.now()});
+      if(candle.low<pv6L&&candle.close>pv6L+(pv6L-candle.low)*0.28)rFakeLog.current.push({level:pv6L,dir:"SELL",t:Date.now()});
+      rFakeLog.current=rFakeLog.current.filter(f=>Date.now()-f.t<18*60*1000);
+    }
+
+    // Manage open trade
+    if(rTrade.current){
+      rTrade.current=manageTrade(rTrade.current,price,atr,rLiveProvider.current,INSTRUMENTS[rInstrument.current]?.pip||10);
+      const exit=checkExit(rTrade.current,price);
+      if(exit){
+        const t=rTrade.current,pip=INSTRUMENTS[rInstrument.current]?.pip||10;
+        if(exit.partial){
+          const cl=+(t.lots*exit.pct).toFixed(4);
+          const pnl=t.dir==="BUY"?+((exit.exitPrice-t.entry)*pip*cl).toFixed(2):+((t.entry-exit.exitPrice)*pip*cl).toFixed(2);
+          // After each TP, move SL to lock in the previous level
+          const newSL=exit.result==="TP1"?t.entry:exit.result==="TP2"?t.tp1:exit.result==="TP3🏆"?t.tp2:t.sl;
+          const upd={...t,lots:+(t.lots*(1-exit.pct)).toFixed(4),
+            p1Done:exit.result==="TP1"?true:t.p1Done,
+            p2Done:exit.result==="TP2"?true:t.p2Done,
+            p3Done:exit.result==="TP3🏆"?true:t.p3Done,
+            sl:newSL,beDone:true,
+            highWater:t.highWater,lowWater:t.lowWater};
+          rTrade.current=upd;setTrade({...upd});
+          rBalance.current=+(rBalance.current+pnl).toFixed(2);setBalance(rBalance.current);
+          rPeakBal.current=Math.max(rPeakBal.current,rBalance.current);setPeakBal(rPeakBal.current);
+          rStats.current={...rStats.current,pnl:+(rStats.current.pnl+pnl).toFixed(2)};setStats({...rStats.current});
+          const emoji=exit.result==="TP3🏆"?"🏆":exit.result==="TP4🚀"?"🚀":"🎯";
+          setStatus(`${emoji} ${exit.result} +$${pnl.toFixed(2)} · SL locked @ ${newSL.toFixed(2)}`);
+          pushLog({won:true,result:exit.result,dir:t.dir,strength:t.strength,confirms:t.confirms,entry:t.entry,exitP:exit.exitPrice.toFixed(2),pnl,time:fmtTime(),ts:candle.ts,tradeMode:"PARTIAL"});
+          checkProfitTarget();
+
+          // ── ADD-ON POSITION AT TP1 (Feature 2) ──────────────────────
+          // When TP1 fires: re-check signal. If strategies still agree in
+          // the same direction AND no trade2 is already running, open a
+          // fresh position using dynamic lot sizing with the same SL/trail
+          // rules. Entry is the current TP1 price.
+          if(exit.result==="TP1"&&!rTrade2.current){
+            const addOnSig=masterSignal({
+              cs:newC,hour,kL:rKLevels.current,spread,orb:rOrb.current,
+              news:rActiveNews.current,newsArr:rNews.current,fakeLog:rFakeLog.current,
+              minConf:rMinConf.current,tfCandles:rTfCandles.current,inst:rInstrument.current,
+            });
+            if(addOnSig&&addOnSig.dir===t.dir){
+              const addEntry=+exit.exitPrice.toFixed(2);
+              const addSL=calcHFTSL({
+                cs:newC,dir:t.dir,entry:addEntry,atr,spread,
+                hourGMT:hour,balance:rBalance.current,inst:rInstrument.current,
+              });
+              const{lots:addLots}=calcHFTLots({
+                balance:rBalance.current,dayStartBal:rDayStart.current,
+                strength:addOnSig.strength,slD:addSL.slD,inst:rInstrument.current,
+              });
+              const addTrade={
+                ...addOnSig,
+                entry:addEntry,sl:addSL.sl,slD:addSL.slD,
+                tp1:+(t.dir==="BUY"?addEntry+addSL.slD*1.5:addEntry-addSL.slD*1.5).toFixed(2),
+                tp2:+(t.dir==="BUY"?addEntry+addSL.slD*3.0:addEntry-addSL.slD*3.0).toFixed(2),
+                tp3:+(t.dir==="BUY"?addEntry+addSL.slD*6.0:addEntry-addSL.slD*6.0).toFixed(2),
+                lots:+Math.min(Math.max(addLots,MIN_LOT),MAX_LOT_NORMAL).toFixed(4),
+                pnl:0,p1Done:false,p2Done:false,p3Done:false,
+                trailing:false,beDone:false,posNum:2,isAddOn:true,
+                highWater:addEntry,lowWater:addEntry,
+              };
+              rTrade2.current=addTrade;setTrade2({...addTrade});
+              rDayTrades.current+=1;setDayTrades(rDayTrades.current);
+              pushLog({won:true,result:"ADD-ON",dir:t.dir,strength:addOnSig.strength,
+                confirms:"Signal confirmed at TP1",entry:addEntry,exitP:"—",pnl:0,
+                time:fmtTime(),ts:candle.ts,tradeMode:"ADD-ON"});
+              setStatus(`➕ ADD-ON ${t.dir} @ ${addEntry} · SL:${addSL.sl} · signal confirmed`);
+            }
+          }
+
+          if(rMode.current!=="forward")setCandles([...newC]);
+          return;
+        }else{
+          const pnl=t.dir==="BUY"?+((exit.exitPrice-t.entry)*pip*t.lots).toFixed(2):+((t.entry-exit.exitPrice)*pip*t.lots).toFixed(2);
+          const won=pnl>0;
+          rBalance.current=+(rBalance.current+pnl).toFixed(2);
+          rPeakBal.current=Math.max(rPeakBal.current,rBalance.current);setPeakBal(rPeakBal.current);
+          const prevStr=rStreak.current;
+          rStreak.current=won?(prevStr.dir==="W"?{cur:prevStr.cur+1,dir:"W"}:{cur:1,dir:"W"}):(prevStr.dir==="L"?{cur:prevStr.cur+1,dir:"L"}:{cur:1,dir:"L"});
+          setStreak(rStreak.current);
+          const h=Math.floor(hour),hs=rHourStats.current[h]||{trades:0,wins:0};
+          rHourStats.current[h]={trades:hs.trades+1,wins:hs.wins+(won?1:0)};setHourStats({...rHourStats.current});
+          if(hour>=0&&hour<3)rSessPnl.current.tokyo=+(rSessPnl.current.tokyo+pnl).toFixed(2);
+          else if(hour>=8&&hour<12)rSessPnl.current.london=+(rSessPnl.current.london+pnl).toFixed(2);
+          else if(hour>=13&&hour<17)rSessPnl.current.ny=+(rSessPnl.current.ny+pnl).toFixed(2);
+          setSessPnl({...rSessPnl.current});
+          rStats.current={...rStats.current,w:rStats.current.w+(won?1:0),l:rStats.current.l+(won?0:1),
+            pnl:+(rStats.current.pnl+pnl).toFixed(2),tp3:rStats.current.tp3+(exit.result==="TP3🏆"?1:0),total:rStats.current.total+1};
+          setStats({...rStats.current});setBalance(rBalance.current);
+          rTrade.current=null;setTrade(null);setPhase("SCANNING");
+          rLastTradeTs.current=Date.now();
+          rEquityH.current=[...rEquityH.current,rBalance.current].slice(-500);setEquityHist([...rEquityH.current]);
+          const icon=exit.result==="TP3🏆"?"🏆":exit.result.startsWith("TP")?"✅":exit.result==="TRAIL"?"🎯":won?"✅":"❌";
+          setStatus(`${icon} ${exit.result} · ${t.dir} · ${won?"+":""}$${pnl.toFixed(2)}`);
+          pushLog({won,result:exit.result,dir:t.dir,strength:t.strength,confirms:t.confirms,entry:t.entry,exitP:exit.exitPrice.toFixed(2),pnl,time:fmtTime(),ts:candle.ts,tradeMode:t.tradeMode});
+          checkProfitTarget();
+          if(rMode.current!=="forward")setCandles([...newC]);
+          return;
+        }
+      }
+      setTrade({...rTrade.current});setPhase("IN_TRADE");
+    }
+    // Manage second position if open
+    if(rTrade2.current){
+      rTrade2.current=manageTrade(rTrade2.current,price,atr,rLiveProvider.current,INSTRUMENTS[rInstrument.current]?.pip||10);
+      const exit2=checkExit(rTrade2.current,price);
+      if(exit2){
+        const t=rTrade2.current,pip=INSTRUMENTS[rInstrument.current]?.pip||10;
+        if(exit2.partial){
+          const cl=+(t.lots*exit2.pct).toFixed(4);
+          const pnl=t.dir==="BUY"?+((exit2.exitPrice-t.entry)*pip*cl).toFixed(2):+((t.entry-exit2.exitPrice)*pip*cl).toFixed(2);
+          rTrade2.current={...t,lots:+(t.lots*(1-exit2.pct)).toFixed(4),
+            p1Done:exit2.result==="TP1"?true:t.p1Done,p2Done:exit2.result==="TP2"?true:t.p2Done,
+            p3Done:exit2.result==="TP3🏆"?true:t.p3Done,
+            sl:exit2.result==="TP1"?t.entry:exit2.result==="TP2"?t.tp1:exit2.result==="TP3🏆"?t.tp2:t.sl,
+            beDone:true,highWater:t.highWater,lowWater:t.lowWater};
+          setTrade2({...rTrade2.current});
+          rBalance.current=+(rBalance.current+pnl).toFixed(2);setBalance(rBalance.current);
+          rStats.current={...rStats.current,pnl:+(rStats.current.pnl+pnl).toFixed(2)};setStats({...rStats.current});
+          pushLog({won:true,result:"P2-"+exit2.result,dir:t.dir,strength:t.strength,confirms:t.confirms,entry:t.entry,exitP:exit2.exitPrice.toFixed(2),pnl,time:fmtTime(),ts:candle.ts});
+          checkProfitTarget();
+        }else{
+          const pnl=t.dir==="BUY"?+((exit2.exitPrice-t.entry)*pip*t.lots).toFixed(2):+((t.entry-exit2.exitPrice)*pip*t.lots).toFixed(2);
+          rBalance.current=+(rBalance.current+pnl).toFixed(2);setBalance(rBalance.current);
+          rStats.current={...rStats.current,w:rStats.current.w+(pnl>0?1:0),l:rStats.current.l+(pnl>0?0:1),
+            pnl:+(rStats.current.pnl+pnl).toFixed(2),total:rStats.current.total+1};
+          setStats({...rStats.current});
+          rTrade2.current=null;setTrade2(null);
+          pushLog({won:pnl>0,result:"P2-"+exit2.result,dir:t.dir,strength:t.strength,confirms:t.confirms,entry:t.entry,exitP:exit2.exitPrice.toFixed(2),pnl,time:fmtTime(),ts:candle.ts});
+          checkProfitTarget();
+        }
+      }else{
+        setTrade2({...rTrade2.current});
+      }
+    }
+    if(rTrade.current)return;// don't signal if pos1 still open
+
+    if(dayLossHit){setPhase("STANDBY");setStatus("🛑 Daily loss limit — standing down");return;}
+    if(inDead(hour)){setPhase("STANDBY");setStatus("❄️ Dead zone 20:30–23:30 GMT · no trades");return;} // FIX: enforce in all modes
+    if(isNewsBlackout(rNews.current)){setPhase("STANDBY");setStatus("📰 News blackout");return;}
+
+    // ── MARKET STATE DETECTION ─────────────────────────────────────
+    const mState=detectMarketState(newC);
+    rMktState.current=mState;
+    setMktState(mState);
+
+    // ── POST-TARGET COOLDOWN ONLY — never blocks on fresh start ──────
+    // rLastTradeTs is set to 0 on init/reset, so cooldown never fires at startup.
+    // It only activates after checkProfitTarget() triggers a target lock.
+    const cooldownMs=120000;// 2 min breather after hitting profit target
+    const timeSinceTrade=rLastTradeTs.current===0?Infinity:Date.now()-rLastTradeTs.current;
+    if(rAfterTarget.current&&timeSinceTrade<cooldownMs){
+      setPhase("SCANNING");
+      if(rTickN.current%6===0){
+        const secsLeft=Math.ceil((cooldownMs-timeSinceTrade)/1000);
+        setStatus(`⏳ ${secsLeft}s breather after target hit · scanning next setup`);
+      }
+      if(rMode.current!=="forward")setCandles([...newC]);
+      return;
+    }
+    if(timeSinceTrade>=cooldownMs)rAfterTarget.current=false;// cooldown expired
+
+    // ── UNIFIED SIGNAL EVALUATION ─────────────────────────────────
+    // One signal engine, one trade mode. minConf votes = trade fires.
+    // RR is fixed at 1:1.8 / 1:3.2 / 1:5.5 from masterSignal defaults.
+    const sig=masterSignal({
+      cs:newC,hour,kL:rKLevels.current,spread,orb:rOrb.current,
+      news:rActiveNews.current,newsArr:rNews.current,fakeLog:rFakeLog.current,
+      minConf:rMinConf.current,tfCandles:rTfCandles.current,inst:rInstrument.current,
+    });
+
+    if(sig){
+      setLastSignalVotes({buy:sig.buyVotes,sell:sig.sellVotes,dir:sig.dir,confirms:sig.confirms});
+      setLastMTFBias(sig.mtfBias||0);
+      setLastTradeMode("BALANCED");
+
+      // ── CAPITAL ZONE CHECK ─────────────────────────────────────────
+      const dayDD=(rDayStart.current-rBalance.current)/Math.max(rDayStart.current,0.01);
+      if(dayDD>=DAILY_STOP_PCT){
+        setPhase("STANDBY");
+        setStatus(`🛑 Daily floor hit — balance $${rBalance.current.toFixed(2)} · protecting capital · resume tomorrow`);
+        if(rMode.current!=="forward")setCandles([...newC]);
+        return;
+      }
+
+      // ── HFT LOT SIZING — instrument-aware, strength-tiered ─────────
+      // Recalculate SL with real current balance for accurate lot sizing
+      const realSL=calcHFTSL({
+        cs:newC, dir:sig.dir, entry:sig.entry, atr:sig.atr,
+        spread, hourGMT:hour, balance:rBalance.current,
+        inst:rInstrument.current,
+      });
+      const{lots:rawLots, riskDollars, riskPct}=calcHFTLots({
+        balance:rBalance.current,
+        dayStartBal:rDayStart.current,
+        strength:sig.strength,
+        slD:realSL.slD,
+        inst:rInstrument.current,
+      });
+
+      // Only open 2 positions if strength is very high AND balance is healthy
+      const numPos=(sig.strength>=85&&dayDD<0.03&&rBalance.current>15)?2:1;
+      const lots=+Math.min(Math.max(+(rawLots/numPos).toFixed(4),MIN_LOT),MAX_LOT_NORMAL).toFixed(4);
+
+      // Use recalculated SL for the actual trade
+      const finalSig={...sig, sl:realSL.sl, slD:realSL.slD,
+        tp1:+(sig.dir==="BUY"?sig.entry+realSL.slD*1.5:sig.entry-realSL.slD*1.5).toFixed(2),
+        tp2:+(sig.dir==="BUY"?sig.entry+realSL.slD*3.0:sig.entry-realSL.slD*3.0).toFixed(2),
+        tp3:+(sig.dir==="BUY"?sig.entry+realSL.slD*6.0:sig.entry-realSL.slD*6.0).toFixed(2),
+      };
+
+      const t={...finalSig, lots, pnl:0, p1Done:false, p2Done:false, p3Done:false,
+        trailing:false, beDone:false, posNum:1,
+        highWater:finalSig.entry, lowWater:finalSig.entry,
+        riskDollars, riskPct, openCandle:newC.length};
+      rTrade.current=t;
+      rDayTrades.current+=numPos;setDayTrades(rDayTrades.current);setTrade(t);setPhase("IN_TRADE");
+
+      const zoneLabel=dayDD>=CAUTION_PCT?"⚠CAUTION ":"";
+      const posLabel=numPos>=2?"🔥×2 ":"🔥 ";
+      setStatus(`${posLabel}${zoneLabel}⚡ ${sig.dir} @ ${sig.entry} · SL:${realSL.sl} · risk $${riskDollars.toFixed(2)} (${Math.round(riskPct*100)}%) · ${sig.strength}%`);
+
+      if(numPos>=2){
+        const t2={...finalSig, lots, pnl:0, p1Done:false, p2Done:false, p3Done:false,
+          trailing:false, beDone:false, posNum:2,
+          highWater:finalSig.entry, lowWater:finalSig.entry,
+          riskDollars, riskPct, openCandle:newC.length,
+          tp1:+(sig.dir==="BUY"?sig.entry+realSL.slD*3.0:sig.entry-realSL.slD*3.0).toFixed(2),
+          tp2:+(sig.dir==="BUY"?sig.entry+realSL.slD*5.5:sig.entry-realSL.slD*5.5).toFixed(2),
+          tp3:+(sig.dir==="BUY"?sig.entry+realSL.slD*9.0:sig.entry-realSL.slD*9.0).toFixed(2),
+        };
+        rTrade2.current=t2;setTrade2(t2);
+      }else{
+        rTrade2.current=null;setTrade2(null);
+      }
+      return;
+    }
+
+    setPhase("SCANNING");
+    if(rTickN.current===undefined)rTickN.current=0;
+    rTickN.current++;
+    if(rTickN.current%3===0){
+      const h2=hour.toFixed(1);
+      const inKZ=kzAt(hour);
+      const reasons=[];
+      const _spreadLimit=(SPREAD_LIMITS[rInstrument.current]??MAX_SPREAD);
+      // Spread is no longer a hard blocker — show as info if wide
+      if(spread>_spreadLimit&&spread<=_spreadLimit*3)reasons.push("wide spread "+spread.toFixed(2)+" (absorbed)");
+      else if(spread>_spreadLimit*3)reasons.push("spread "+spread.toFixed(2)+" too wide (data err)");
+      if(isNewsBlackout(rNews.current))reasons.push("news blackout");
+      if(newC.length<5)reasons.push("building history ("+newC.length+"/5)");
+      const atrNow=calcATR(newC);
+      const atrFlatThresh=_currentInst==="BTCUSD"?50:0.5;
+      if(atrNow<atrFlatThresh)reasons.push("ATR flat "+atrNow.toFixed(2));
+      const nb=masterSignal({cs:newC,hour,kL:rKLevels.current,spread:0,orb:rOrb.current,
+        news:rActiveNews.current,newsArr:rNews.current,fakeLog:rFakeLog.current,
+        minConf:1,tfCandles:rTfCandles.current,inst:rInstrument.current});
+      if(nb){
+        const got=Math.max(nb.buyVotes,nb.sellVotes);
+        const need=rMinConf.current;
+        if(got>=need){reasons.push("✓"+got+"/16 votes ("+nb.dir+") strength:"+nb.strength+"%");}
+        else{reasons.push("need "+need+" confirms, got "+got+" ("+nb.dir+")");}
+      }else{reasons.push("no strategy votes · building pattern");}
+      const mStateLbl=rMktState.current==="TRENDING"?"📈TREND":rMktState.current==="RANGING"?"📊RANGE":"⚡LIVE";
+      setStatus("⏳ Scanning"+
+        (inKZ?" · "+inKZ.n:"")+" · "+h2+"h GMT · "+mStateLbl+
+        (reasons.length?" · "+reasons[0]:""));
+    }
+    // ── CHART UPDATE: push candles to chart in backtest/sim mode ──
+    // In live/forward mode, the onTick handler manages setCandles with the forming bar.
+    if(rMode.current!=="forward"){
+      setCandles([...newC]);
+    }
+  }
+
+  // ══════════════════════════════════════════════════════════════
+  //  BACKTEST ENGINE — Real candle replay
+  // ══════════════════════════════════════════════════════════════
+
+  const RANGE_DAYS={
+    "2weeks":14,"1month":30,"3months":90,"6months":180,
+    "1year":365,"2years":730,"5years":1825
+  };
+
+  const loadBacktestData=useCallback(async()=>{
+    setBtLoading(true);
+    setBtStatus("📡 Connecting to Deriv (no API key needed)...");
+    try{
+      const days=RANGE_DAYS[btRange]||90;
+      // fetchHistoricalData now tries Deriv first, automatically
+      const data=await fetchHistoricalData(1,days,null,(msg)=>setBtStatus(msg),rInstrument.current);
+      if(!data||data.length<50){
+        setBtStatus("❌ Not enough candles returned. Check internet connection.");
+        return;
+      }
+      // Filter to exact lookback window
+      const cutoff=Date.now()-days*24*60*60*1000;
+      const filtered=data.filter(c=>c.ts>=cutoff);
+      const useData=filtered.length>50?filtered:data;// fallback: use all if filter too aggressive
+
+      setBtCandles(useData);
+      rBtIdx.current=50;setBtIdx(50);
+
+      // Show first 50 candles on chart immediately so it's not blank before replay starts
+      rCandles.current=useData.slice(0,50);
+      setCandles(useData.slice(0,50));
+
+      // Build all MTF candles from 1M data
+      const tfc={
+        m5:aggregateCandles(useData,5),
+        m15:aggregateCandles(useData,15),
+        h1:aggregateCandles(useData,60),
+        h4:aggregateCandles(useData,240),
+        d1:aggregateCandles(useData,1440),
+      };
+      setTfCandles(tfc);rTfCandles.current=tfc;
+      // keepCandles=true so the 50 candles we just set aren't immediately wiped
+      resetAllState(rStartBal.current,true);
+
+      const from=fmtDateShort(useData[0]?.ts);
+      const to=fmtDateShort(useData[useData.length-1]?.ts);
+      setStatus(`✅ ${useData.length.toLocaleString()} candles loaded (${from} → ${to}) · Press ▶ Play to start`);
+      setBtStatus(`✅ ${useData.length.toLocaleString()} candles · ${from} → ${to} · Ready`);
+    }catch(e){
+      setBtStatus(`❌ ${e.message}`);
+      setStatus("❌ Data load failed — check internet connection");
+    }finally{setBtLoading(false);}
+  },[btRange]);
+
+  // Get the MTF slice up to current replay position
+  function getMTFSliceAt(m1Candles,idx){
+    const slice=m1Candles.slice(0,idx+1);
+    return{
+      m5:aggregateCandles(slice,5).slice(-100),
+      m15:aggregateCandles(slice,15).slice(-100),
+      h1:aggregateCandles(slice,60).slice(-100),
+      h4:aggregateCandles(slice,240).slice(-200),
+      d1:aggregateCandles(slice,1440).slice(-500),
+    };
+  }
+
+  // Replay step — process one 1M candle
+  const replayStep=useCallback((candles1M)=>{
+    const idx=rBtIdx.current;
+    if(idx>=candles1M.length)return false;
+    const candle=candles1M[idx];
+    // Update MTF slices at this point in history
+    const mtfSlice=getMTFSliceAt(candles1M,idx);
+    rTfCandles.current=mtfSlice;
+    // Realistic spread per instrument and session
+    const hour=new Date(candle.ts).getUTCHours();
+    const isBTC=rInstrument.current==="BTCUSD";
+    const spread=isBTC
+      ?(kzAt(hour)?3.0:5.0)  // BTC: tighter in killzones, wider otherwise (always under 8.0 limit)
+      :(kzAt(hour)?0.20:inDead(hour)?0.50:0.30); // XAU: original logic
+    rSpread.current=spread;setLiveSpread(spread);
+    processCandle(candle,spread);
+    const newIdx=idx+1;
+    rBtIdx.current=newIdx;setBtIdx(newIdx);
+
+    // ── CHART: push visible window of candles to chart on every step ──
+    // processCandle already calls setCandles([...newC]) for backtest mode,
+    // but we also throttle here at ultra-high speed to keep UI responsive.
+    // At slow speeds (<= 50ms), every step redraws. At fast speeds, redraw every 5 candles.
+    const throttle=rReplaySpeed.current<=50?1:5;
+    if(newIdx%throttle===0){
+      // Show last 200 candles leading up to current position
+      const visSlice=candles1M.slice(Math.max(0,newIdx-200),newIdx);
+      setCandles([...visSlice]);
+    }
+
+    return newIdx<candles1M.length;
+  },[]);
+
+  // Auto-play loop
+  useEffect(()=>{
+    if(mode!=="backtest"||!btRunning||btCandles.length===0)return;
+    if(rReplayMode.current==="step")return;// step mode: manual only
+
+    let cancelled=false;
+    const loop=async()=>{
+      while(!cancelled&&rBtRunning.current&&rBtIdx.current<btCandles.length){
+        const hasMore=replayStep(btCandles);
+        if(!hasMore){
+          setBtRunning(false);
+          setStatus("✅ Backtest complete · "+btCandles.length.toLocaleString()+" candles replayed");
+          break;
+        }
+        if(rReplayMode.current==="signal"){
+          // Jump to next signal — brief pause when in trade so chart updates, instant otherwise
+          if(rTrade.current)await new Promise(r=>setTimeout(r,80));
+          else await new Promise(r=>setTimeout(r,1));
+        }else{
+          // Auto speed — delay controls how many candles/sec
+          await new Promise(r=>setTimeout(r,rReplaySpeed.current));
+        }
+      }
+    };
+    loop();
+    return()=>{cancelled=true;};
+  },[btRunning,mode,btCandles,replayStep]);
+
+  // ══════════════════════════════════════════════════════════════
+  //  FORWARD TEST ENGINE — Live price → build real 1M candles
+  // ══════════════════════════════════════════════════════════════
+
+  const startForwardTest=useCallback(()=>{
+    if(liveFeedRef.current){liveFeedRef.current.close();liveFeedRef.current=null;}
+    resetAllState(rStartBal.current);
+    rRunning.current=true;
+    setMode("forward");setRunning(true);setSessionRunning(true);
+    setStatus("Connecting live + loading history from Deriv...");
+    setLiveStatus("📡 Connecting to Deriv...");
+
+    // ── Phase 1: Load prev+today history from Deriv (3 days of 1M candles)
+    // ── Phase 2: Connect Deriv live tick feed — ticks update the forming candle
+    // Uses updateLiveCandle (pure, defined outside App) for safe state updates.
+    let cancelled=false;
+    const prefetch=async()=>{
+      try{
+        const instr2=INSTRUMENTS[rInstrument.current]||INSTRUMENTS.XAUUSD;
+        setLiveStatus("📡 Loading 3 days of 1M candles from Deriv...");
+        const data=await fetchDerivHistory(60,3,msg=>setLiveStatus(msg),instr2.derivSymbol);
+        if(cancelled)return;
+
+        const parsed=data.filter(c=>instr2.filterFn(c.open)&&c.high>0&&c.low>0);
+        if(parsed.length>20){
+          rLiveCandles.current=parsed.slice(-800);
+
+          // Build MTF from loaded 1M data
+          const tfc={
+            m5:aggregateCandles(rLiveCandles.current,5).slice(-100),
+            m15:aggregateCandles(rLiveCandles.current,15).slice(-100),
+            h1:aggregateCandles(rLiveCandles.current,60).slice(-100),
+            h4:aggregateCandles(rLiveCandles.current,240).slice(-200),
+            d1:aggregateCandles(rLiveCandles.current,1440).slice(-500),
+          };
+          rTfCandles.current=tfc;setTfCandles(tfc);
+
+          // Compute PDH/PDL: yesterday's candles only, Asian range from today
+          const todayUTCDate=new Date().getUTCDate();
+          const prevDayCandles=rLiveCandles.current.filter(c=>new Date(c.ts).getUTCDate()!==todayUTCDate);
+          const todayCandles=rLiveCandles.current.filter(c=>new Date(c.ts).getUTCDate()===todayUTCDate);
+          const pdSrc=prevDayCandles.length>5?prevDayCandles:rLiveCandles.current;
+          const asianToday=todayCandles.filter(c=>{const h=new Date(c.ts).getUTCHours();return h>=0&&h<8;});
+          rKLevels.current={
+            pdh:+Math.max(...pdSrc.map(x=>x.high)).toFixed(2),
+            pdl:+Math.min(...pdSrc.map(x=>x.low)).toFixed(2),
+            asianH:asianToday.length?+Math.max(...asianToday.map(x=>x.high)).toFixed(2):null,
+            asianL:asianToday.length?+Math.min(...asianToday.map(x=>x.low)).toFixed(2):null,
+          };
+          setKLevels({...rKLevels.current});
+
+          // Seed rCandles so strategies have full context immediately
+          rCandles.current=rLiveCandles.current.slice(-800);
+          setCandles([...rLiveCandles.current.slice(-400)]);// show full prev+today
+          const closedBars=rLiveCandles.current.filter(c=>!c.forming).length;
+          setLiveStatus(`✓ ${closedBars} real 1M bars loaded (Deriv prev+today) · Live feed connecting...`);
+          setStatus(`✓ ${closedBars} candles from Deriv · Scanning for signal...`);
+
+          // Immediate signal scan on loaded history
+          const seedCandles=rLiveCandles.current;
+          const hour0=seedCandles.length?new Date(seedCandles[seedCandles.length-1].ts).getUTCHours()+(new Date(seedCandles[seedCandles.length-1].ts).getUTCMinutes()/60):nowGMT();
+          const spread0=rSpread.current||0.30;
+          const mState0=detectMarketState(seedCandles);
+          rMktState.current=mState0;setMktState(mState0);
+          const sig0raw=masterSignal({cs:seedCandles,hour:hour0,kL:rKLevels.current,spread:spread0,
+            orb:rOrb.current,news:rActiveNews.current,newsArr:rNews.current,fakeLog:rFakeLog.current,
+            minConf:rMinConf.current,tfCandles:tfc,inst:rInstrument.current});
+          let sig0=null;
+          if(sig0raw&&sig0raw.strength>=40){sig0=sig0raw;}
+          if(sig0&&rRunning.current&&!rTrade.current){
+            setLastSignalVotes({buy:sig0.buyVotes,sell:sig0.sellVotes,dir:sig0.dir,confirms:sig0.confirms});
+            setLastMTFBias(sig0.mtfBias||0);setLastTradeMode("BALANCED");
+            const lotCap=sig0.strength>=90?MAX_LOT:MAX_LOT_NORMAL;
+            const rawLots=getLotSize(rBalance.current,"BALANCED",sig0.slD);
+            const numPos=(sig0.strength>=60&&rBalance.current>20)?2:1;
+            const lots=+Math.min(Math.max(+(rawLots/numPos).toFixed(4),MIN_LOT),lotCap).toFixed(4);
+            const t={...sig0,lots,pnl:0,p1Done:false,p2Done:false,p3Done:false,trailing:false,beDone:false,posNum:1,
+              highWater:sig0.entry,lowWater:sig0.entry};
+            rTrade.current=t;
+            rDayTrades.current+=numPos;setDayTrades(rDayTrades.current);setTrade(t);setPhase("IN_TRADE");
+            const posLabel0=numPos>=2?"🔥×"+numPos+" ":"🔥 ";
+            setStatus(posLabel0+"⚡ "+sig0.dir+" @ "+sig0.entry+" · "+sig0.confirms+" · "+sig0.strength+"%");
+            if(numPos>=2){
+              const t2={...sig0,lots,pnl:0,p1Done:false,p2Done:false,p3Done:false,trailing:false,beDone:false,posNum:2,
+                highWater:sig0.entry,lowWater:sig0.entry,
+                tp1:+(sig0.dir==="BUY"?sig0.entry+sig0.slD*2.2:sig0.entry-sig0.slD*2.2).toFixed(2),
+                tp2:+(sig0.dir==="BUY"?sig0.entry+sig0.slD*4.0:sig0.entry-sig0.slD*4.0).toFixed(2),
+                tp3:+(sig0.dir==="BUY"?sig0.entry+sig0.slD*7.0:sig0.entry-sig0.slD*7.0).toFixed(2),
+              };
+              rTrade2.current=t2;setTrade2(t2);
+            }
+          }else if(rRunning.current){
+            setPhase("SCANNING");
+            setStatus("⏳ No signal on loaded data · Scanning live ticks...");
+          }
+        }else{
+          setLiveStatus("Building context from live ticks...");
+          setStatus("⏳ Scanning — signal fires as soon as setup forms");
+        }
+      }catch(e){
+        if(!cancelled){
+          setLiveStatus(`⚠ History load failed: ${e.message} · Running on live ticks only`);
+          setStatus("⏳ Scanning live ticks (no history)...");
+        }
+      }
+      if(!cancelled)connectLiveFeed();
+    };
+    prefetch();
+    return()=>{cancelled=true;};
+  },[liveProvider]);
+
+  const connectLiveFeed=useCallback(()=>{
+    const onTick=(price,ask,bid,ts)=>{
+      rLivePrice.current=price;setLivePrice(price);setLastFetchTs(Date.now());
+      const spread=ask&&bid?+(ask-bid).toFixed(2):0.30;
+      rSpread.current=spread;setLiveSpread(spread);
+
+      // ── Build 1M candles using updateLiveCandle (pure helper) ──
+      // History candles (forming:false) are preserved; updateLiveCandle appends the live bar.
+      // Cold start with no history: seed a single forming candle so updateLiveCandle has context.
+      if(rLiveCandles.current.length===0){
+        const slot=Math.floor(ts/60000)*60000;
+        rLiveCandles.current=[{ts:slot,open:price,high:price,low:price,close:price,
+          vol:0,bull:true,body:0,range:0,forming:true}];
+      }
+      const prevLive=rLiveCandles.current;
+      const nextLive=updateLiveCandle(prevLive,price,ts).slice(-800);
+
+      // Detect candle close: only fires when a LIVE forming bar rolls into a new minute.
+      // (history candles are forming:false — adding a new bar on top is NOT a close event)
+      const prevLast=prevLive[prevLive.length-1];
+      const nextLast=nextLive[nextLive.length-1];
+      const candleClosed=prevLast&&prevLast.forming===true&&nextLast&&nextLast.ts!==prevLast.ts;
+
+      rLiveCandles.current=nextLive;
+
+      if(candleClosed){
+        // The second-to-last entry is the newly closed live bar
+        const closed=nextLive[nextLive.length-2];
+        const tfc={
+          m5:aggregateCandles(nextLive.filter(c=>!c.forming),5).slice(-100),
+          m15:aggregateCandles(nextLive.filter(c=>!c.forming),15).slice(-100),
+          h1:aggregateCandles(nextLive.filter(c=>!c.forming),60).slice(-100),
+          h4:aggregateCandles(nextLive.filter(c=>!c.forming),240).slice(-200),
+          d1:aggregateCandles(nextLive.filter(c=>!c.forming),1440).slice(-500),
+        };
+        rTfCandles.current=tfc;setTfCandles(tfc);
+        if(rCandles.current.length<10&&nextLive.length>10)rCandles.current=nextLive.filter(c=>!c.forming).slice(-400);
+        if(rRunning.current)processCandle(closed,spread);
+        // Track live bar state for compatibility
+        rLiveM1.current={ts:nextLast.ts,open:nextLast.open,high:nextLast.high,low:nextLast.low,close:price,vol:1};
+      }else{
+        // Keep rLiveM1 in sync with the current forming bar
+        rLiveM1.current={ts:nextLast.ts,open:nextLast.open,
+          high:nextLast.high,low:nextLast.low,close:price,vol:(rLiveM1.current.vol||0)+1};
+      }
+      // FIX 2: Check trail/SL exit on EVERY live tick — not just candle close.
+      // Previously the bot only checked exits when a 1M candle closed (once per minute),
+      // so intra-candle trail breaches (e.g. SELL with price going above trail) were missed.
+      if(rRunning.current&&rTrade.current){
+        const srcCandles=rLiveCandles.current.length>5?rLiveCandles.current:rCandles.current;
+        const atrNow=calcATR(srcCandles);
+        rTrade.current=manageTrade(rTrade.current,price,atrNow,rLiveProvider.current,INSTRUMENTS[rInstrument.current]?.pip||10);
+        const tickExit=checkExit(rTrade.current,price);
+        if(tickExit&&!tickExit.partial){
+          const t=rTrade.current,pip=INSTRUMENTS[rInstrument.current]?.pip||10;
+          const pnl=t.dir==="BUY"?+((tickExit.exitPrice-t.entry)*pip*t.lots).toFixed(2):+((t.entry-tickExit.exitPrice)*pip*t.lots).toFixed(2);
+          const won=pnl>0;
+          rBalance.current=+(rBalance.current+pnl).toFixed(2);
+          rPeakBal.current=Math.max(rPeakBal.current,rBalance.current);
+          rStats.current={...rStats.current,w:rStats.current.w+(won?1:0),l:rStats.current.l+(won?0:1),
+            pnl:+(rStats.current.pnl+pnl).toFixed(2),total:rStats.current.total+1};
+          setStats({...rStats.current});setBalance(rBalance.current);setPeakBal(rPeakBal.current);
+          rTrade.current=null;setTrade(null);setPhase("SCANNING");
+          const icon=tickExit.result==="TRAIL"?"🎯":won?"✅":"❌";
+          setStatus(`${icon} ${tickExit.result} [TICK] · ${t.dir} · ${won?"+":""}$${pnl.toFixed(2)}`);
+          rLog.current=[{won,result:tickExit.result+"[tick]",dir:t.dir,strength:t.strength,
+            confirms:t.confirms,entry:t.entry,exitP:tickExit.exitPrice.toFixed(2),
+            pnl,time:new Date().toLocaleTimeString(),ts:Date.now()},...rLog.current].slice(0,500);
+          setLog([...rLog.current]);
+        }else if(tickExit&&tickExit.partial){
+          const t=rTrade.current,pip=INSTRUMENTS[rInstrument.current]?.pip||10,cl=+(t.lots*tickExit.pct).toFixed(4);
+          const pnl=t.dir==="BUY"?+((tickExit.exitPrice-t.entry)*pip*cl).toFixed(2):+((t.entry-tickExit.exitPrice)*pip*cl).toFixed(2);
+          const newSL=tickExit.result==="TP1"?t.entry:tickExit.result==="TP2"?t.tp1:tickExit.result==="TP3🏆"?t.tp2:t.sl;
+          rTrade.current={...t,lots:+(t.lots*(1-tickExit.pct)).toFixed(4),
+            p1Done:tickExit.result==="TP1"?true:t.p1Done,
+            p2Done:tickExit.result==="TP2"?true:t.p2Done,
+            p3Done:tickExit.result==="TP3🏆"?true:t.p3Done,
+            sl:newSL,beDone:true,
+            highWater:t.highWater,lowWater:t.lowWater};
+          rBalance.current=+(rBalance.current+pnl).toFixed(2);
+          rStats.current={...rStats.current,pnl:+(rStats.current.pnl+pnl).toFixed(2)};
+          setStats({...rStats.current});setBalance(rBalance.current);setTrade({...rTrade.current});
+        }else{
+          setTrade({...rTrade.current});
+        }
+      }
+      if(rRunning.current&&rTrade2.current){
+        const srcCandles2=rLiveCandles.current.length>5?rLiveCandles.current:rCandles.current;
+        const atrNow2=calcATR(srcCandles2);
+        rTrade2.current=manageTrade(rTrade2.current,price,atrNow2,rLiveProvider.current,INSTRUMENTS[rInstrument.current]?.pip||10);
+        const tick2Exit=checkExit(rTrade2.current,price);
+        if(tick2Exit&&!tick2Exit.partial){
+          const t=rTrade2.current,pip=INSTRUMENTS[rInstrument.current]?.pip||10;
+          const pnl=t.dir==="BUY"?+((tick2Exit.exitPrice-t.entry)*pip*t.lots).toFixed(2):+((t.entry-tick2Exit.exitPrice)*pip*t.lots).toFixed(2);
+          rBalance.current=+(rBalance.current+pnl).toFixed(2);
+          rStats.current={...rStats.current,w:rStats.current.w+(pnl>0?1:0),l:rStats.current.l+(pnl>0?0:1),
+            pnl:+(rStats.current.pnl+pnl).toFixed(2),total:rStats.current.total+1};
+          setStats({...rStats.current});setBalance(rBalance.current);
+          rTrade2.current=null;setTrade2(null);
+        }else if(tick2Exit&&tick2Exit.partial){
+          rTrade2.current={...rTrade2.current,lots:+(rTrade2.current.lots*(1-tick2Exit.pct)).toFixed(4),
+            p1Done:tick2Exit.result==="TP1"?true:rTrade2.current.p1Done,
+            p2Done:tick2Exit.result==="TP2"?true:rTrade2.current.p2Done,
+            p3Done:tick2Exit.result==="TP3🏆"?true:rTrade2.current.p3Done,
+            sl:rTrade2.current.entry,beDone:true,
+            highWater:rTrade2.current.highWater,lowWater:rTrade2.current.lowWater};
+          setTrade2({...rTrade2.current});
+        }else{
+          setTrade2({...rTrade2.current});
+        }
+      }
+
+      // Always render: full prev+today history + the live forming bar.
+      // rLiveCandles = [...historicalClosed, formingBar]
+      // Show last 400 for good prev-day context on chart.
+      setCandles([...rLiveCandles.current.slice(-400)]);
+      setLiveLastFetch(new Date().toLocaleTimeString());
+    };
+
+    const onStatus=s=>setLiveStatus(s);
+
+    // Deriv-only live feed — public WebSocket, no API key required
+    const instr=INSTRUMENTS[rInstrument.current]||INSTRUMENTS.XAUUSD;
+    liveFeedRef.current=createDerivFeed(onTick,onStatus,instr.derivTickSymbol);
+  },[liveProvider]);
+  const stopForwardTest=useCallback(()=>{
+    setRunning(false);setSessionRunning(false);
+    if(liveFeedRef.current){liveFeedRef.current.close();liveFeedRef.current=null;}
+    setLiveStatus("");setStatus("Forward test stopped");
+  },[]);
+
+  // Cleanup on unmount
+  useEffect(()=>()=>{if(liveFeedRef.current)liveFeedRef.current.close();},[]);
+
+  // Sync instrument ref
+  useEffect(()=>{rInstrument.current=instrument;_currentInst=instrument;},[instrument]);
+
+  // ══════════════════════════════════════════════════════════════
+  //  NEWS POLL (all modes)
+  // ══════════════════════════════════════════════════════════════
+  useEffect(()=>{
+    const go=async()=>{const e=await fetchNews();if(e?.length){rNews.current=e;setNewsEvents(e);}};
+    go();const iv=setInterval(go,5*60*1000);return()=>clearInterval(iv);
+  },[]);
+
+  // ── DERIVED VALUES ─────────────────────────────────────────────
+  const price=livePrice??candles[candles.length-1]?.close??0;
+  const prevC=candles[candles.length-2]?.close??price;
+  const priceUp=price>=prevC,total=stats.w+stats.l;
+  const wr=total>0?Math.round(stats.w/total*100):0;
+  const runPnl=+(balance-startBal+lockedProfits).toFixed(2);
+  const dayPnl=+(balance-dayStartBal).toFixed(2);
+  const dd=peakBal>balance?+((peakBal-balance)/peakBal*100).toFixed(1):0;
+  const hour=nowGMT(),kz=kzAt(hour);
+  const progressPct=Math.min(Math.max((balance-startBal)/profitTarget*100,0),100);
+  const inBlackoutNow=isNewsBlackout(newsEvents);
+
+  const TABS=[
+    {id:"chart",label:"Chart"},
+    {id:"engine",label:"Mode"},
+    {id:"strategies",label:"Strategies"},
+    {id:"heatmap",label:"Sessions"},
+    {id:"log",label:"Log"+(log.length>0?" ("+log.length+")":"")},
+    {id:"history",label:"History"+(runHistory.length>0?" ("+runHistory.length+")":"")},
+    {id:"settings",label:"Settings"},
+  ];
+
+  const STRATEGY_DEFS=[
+    {id:"S1",name:"IMPULSE",desc:"Strong momentum candle ≥75% ATR with 42%+ body ratio."},
+    {id:"S2",name:"TREND",desc:"3 consecutive candles trending in same direction with momentum."},
+    {id:"S3",name:"ORB",desc:"Opening Range Breakout — price closes beyond NY opening range (13:30 GMT)."},
+    {id:"S4",name:"FVG",desc:"Fair Value Gap — 3-candle imbalance, price returns to fill gap."},
+    {id:"S5",name:"SMC",desc:"Structure Break — close beyond 20-bar swing high/low (non-fakeout)."},
+    {id:"S6",name:"PATTERN",desc:"Engulfing, Hammer, Shooting Star, 3-Bull, 3-Bear candlestick patterns."},
+    {id:"S7",name:"KZ/PDH/PDL",desc:"Killzone + Previous Day High/Low alignment."},
+    {id:"S8",name:"ASN",desc:"Asian Range Breakout — price breaks above/below Asian session range."},
+    {id:"S9",name:"SWEEP",desc:"Liquidity Sweep — wick pierces swing level, closes back (stop hunt reversal)."},
+    {id:"S10",name:"OB",desc:"Order Block — return to last opposing candle before strong impulse."},
+    {id:"S11",name:"CHoCH",desc:"Change of Character — first break of swing structure (earliest trend shift)."},
+    {id:"S12",name:"IB-BO",desc:"Inside Bar Breakout — tight inside compression then explosive break beyond mother bar."},
+    {id:"S13",name:"DBL-TOP/BOT",desc:"Double Top / Double Bottom — M-top or W-bottom reversal at comparable price levels."},
+    {id:"S14",name:"PIN-REJ",desc:"Pin Bar Rejection — long wick rejection at key level (PDH/PDL, round numbers, Asian range)."},
+    {id:"S15",name:"TSOUP",desc:"Turtle Soup — stop hunt fade: price sweeps a swing extreme then snaps back sharply."},
+    {id:"S16",name:"MC",desc:"Momentum Continuation — big candle, small sideways pause, then resumption of original momentum."},
+  ];
+
+  return(
+    <div style={{display:"flex",flexDirection:"column",height:"100vh",background:"#060608",overflow:"hidden"}}>
+
+      {showLockToast&&<LockToast amount={lockToastAmt} onDone={()=>setShowLockToast(false)}/>}
+
+      {/* Reset modal */}
+      {showResetModal&&pendingReset&&(
+        <div className="modal-bg" onClick={e=>{if(e.target===e.currentTarget)setShowResetModal(false);}}>
+          <div className="modal-sheet" style={{padding:"0 0 32px"}}>
+            <div style={{padding:"20px 20px 16px",borderBottom:`1px solid ${BORDER}`,display:"flex",justifyContent:"space-between",alignItems:"center"}}>
+              <div>
+                <div style={{fontSize:"14px",fontWeight:"700",color:TEXT}}>Run #{pendingReset.runNum} Summary</div>
+                <div style={{fontSize:"10px",color:DIM,marginTop:"2px"}}>{fmtDur(pendingReset.duration)}</div>
+              </div>
+              <span style={{fontSize:"28px"}}>{(+(pendingReset.endBal-pendingReset.startBal).toFixed(2))>=0?"🏆":"😤"}</span>
+            </div>
+            <div style={{margin:"16px 16px 0",padding:"16px",borderRadius:"10px",
+              background:(+(pendingReset.endBal-pendingReset.startBal))>=0?"#071207":"#120507",
+              border:`1px solid ${(+(pendingReset.endBal-pendingReset.startBal))>=0?GREEN+"30":RED+"30"}`}}>
+              <div style={{display:"flex",justifyContent:"space-between"}}>
+                <div>
+                  <div style={{fontSize:"10px",color:DIM}}>Start</div>
+                  <div style={{fontSize:"18px",fontWeight:"700",color:TEXT,fontFamily:"'JetBrains Mono',monospace"}}>${pendingReset.startBal.toFixed(2)}</div>
+                </div>
+                <div style={{textAlign:"right"}}>
+                  <div style={{fontSize:"10px",color:DIM}}>End</div>
+                  <div style={{fontSize:"18px",fontWeight:"700",color:(+(pendingReset.endBal-pendingReset.startBal))>=0?GREEN:RED,fontFamily:"'JetBrains Mono',monospace"}}>${pendingReset.endBal.toFixed(2)}</div>
+                </div>
+              </div>
+            </div>
+            <div style={{display:"grid",gridTemplateColumns:"repeat(3,1fr)",gap:"8px",margin:"12px 16px 0"}}>
+              {[{l:"Trades",v:pendingReset.trades,c:TEXT},{l:"Win Rate",v:pendingReset.trades>0?`${Math.round(pendingReset.wins/pendingReset.trades*100)}%`:"—",c:GREEN},{l:"TP3",v:pendingReset.tp3,c:GOLD}]
+                .map(({l,v,c})=>(
+                <div key={l} style={{background:"#0d0d0f",borderRadius:"7px",padding:"8px",border:`1px solid ${BORDER}`,textAlign:"center"}}>
+                  <div style={{fontSize:"8px",color:DIM,marginBottom:"3px"}}>{l}</div>
+                  <div style={{fontSize:"16px",fontWeight:"700",color:c,fontFamily:"'JetBrains Mono',monospace"}}>{v}</div>
+                </div>
+              ))}
+            </div>
+            <div style={{display:"flex",gap:"10px",margin:"16px 16px 0"}}>
+              <button onClick={()=>setShowResetModal(false)}
+                style={{flex:1,padding:"12px",borderRadius:"8px",background:"transparent",border:`1px solid ${BORDER}`,color:MUTED,fontSize:"12px",cursor:"pointer"}}>
+                Close
+              </button>
+              <button onClick={()=>{
+                // Save run to history before clearing
+                if(pendingReset){
+                  setRunHistory(prev=>[pendingReset,...prev].slice(0,100));
+                }
+                setShowResetModal(false);resetAllState();
+              }}
+                style={{flex:1,padding:"12px",borderRadius:"8px",background:RED,border:"none",color:TEXT,fontSize:"12px",fontWeight:"700",cursor:"pointer"}}>
+                ↺ New Run
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* API Keys Modal removed — Deriv needs no API key */}
+
+      {/* ── TOP BAR ── */}
+      <div style={{background:PANEL,borderBottom:`1px solid ${BORDER}`,padding:"9px 14px",display:"flex",alignItems:"center",gap:"8px",flexShrink:0,flexWrap:"wrap"}}>
+        <div style={{display:"flex",alignItems:"center",gap:"7px"}}>
+          <span style={{fontSize:"17px"}}>💰</span>
+          <div>
+            <div style={{fontSize:"12px",fontWeight:"700",color:RED,letterSpacing:"0.06em",fontFamily:"'JetBrains Mono',monospace"}}>
+              MONEY HEIST <span style={{fontSize:"8px",color:DIM}}>v10</span>
+              <span style={{fontSize:"7px",color:PURPLE,marginLeft:"4px",padding:"1px 5px",background:PURPLE+"18",borderRadius:"3px",border:`1px solid ${PURPLE}30`}}>ULTRA-GOD</span>
+            </div>
+            <div style={{fontSize:"7.5px",color:DIM,letterSpacing:"0.1em"}}>
+              {INSTRUMENTS[instrument]?.icon} {INSTRUMENTS[instrument]?.label} · MTF 1M→1D · 16 PA STRATS · ULTRA-GOD · {mode==="backtest"?"BACKTEST":mode==="forward"?"LIVE":"SIM"}
+            </div>
+          </div>
+        </div>
+        <div style={{flex:1}}/>
+        {/* ── ACTIVE INSTRUMENT BADGE — tap to go to Settings to change ── */}
+        <div onClick={()=>setTab("settings")}
+          style={{flexShrink:0,cursor:"pointer",padding:"3px 9px",borderRadius:"5px",
+            background:(instrument==="V75"||instrument==="STEPIDX")?PURPLE+"22":GOLD+"22",
+            border:`1px solid ${(instrument==="V75"||instrument==="STEPIDX")?PURPLE:GOLD}`,
+            color:(instrument==="V75"||instrument==="STEPIDX")?PURPLE:GOLD,
+            fontSize:"9px",fontWeight:"700",whiteSpace:"nowrap",userSelect:"none"}}>
+          {INSTRUMENTS[instrument]?.icon} {INSTRUMENTS[instrument]?.label} ▾
+        </div>
+        <HeartbeatDot lastFetchTime={lastFetchTs}/>
+        {price>0&&(
+          <div style={{display:"flex",alignItems:"baseline",gap:"4px",fontFamily:"'JetBrains Mono',monospace",
+            padding:"3px 9px",borderRadius:"6px",background:mode==="forward"?"#1a1400":"transparent",
+            border:mode==="forward"?`1px solid ${GOLD}30`:"1px solid transparent",
+            animation:mode==="forward"?"glowPulse 3s ease infinite":"none"}}>
+            <span style={{fontSize:"19px",fontWeight:"700",color:mode==="forward"?GOLD:TEXT}}>{price.toFixed(2)}</span>
+            <span style={{fontSize:"11px",color:priceUp?GREEN:RED}}>{priceUp?"▲":"▼"}</span>
+          </div>
+        )}
+        {/* Mode badge */}
+        <div style={{padding:"3px 9px",borderRadius:"20px",fontSize:"9px",fontWeight:"600",
+          background:mode==="forward"?RED+"20":mode==="backtest"?PURPLE+"20":"#1a1a2a",
+          border:`1px solid ${mode==="forward"?RED+"40":mode==="backtest"?PURPLE+"40":"#333"}`,
+          color:mode==="forward"?RED:mode==="backtest"?PURPLE:DIM}}>
+          {mode==="forward"?"● LIVE":mode==="backtest"?"⏪ BACKTEST":"🎮 SIM"}
+        </div>
+        {kz&&<div style={{padding:"3px 9px",borderRadius:"20px",fontSize:"9px",background:`${kz.c}15`,border:`1px solid ${kz.c}40`,color:kz.c}}>● {kz.n}</div>}
+        {inBlackoutNow&&<div style={{padding:"3px 9px",borderRadius:"20px",fontSize:"9px",background:RED+"15",border:`1px solid ${RED}40`,color:RED,animation:"blink 1s infinite"}}>📰 HIGH NEWS 🚫</div>}
+        {!inBlackoutNow&&(()=>{const activeN=newsEvents.find(e=>e.impact!=="High"&&(()=>{const diff=(new Date(e.date)-new Date())/60000;return diff>=-2&&diff<=12;})());return activeN?<div style={{padding:"3px 9px",borderRadius:"20px",fontSize:"9px",background:GREEN+"15",border:`1px solid ${GREEN}40`,color:GREEN,animation:"blink 1.5s infinite"}}>📰 {activeN.impact} NEWS ✅</div>:null;})()}
+        {mode==="forward"&&(
+          <button className="btn" onClick={running?stopForwardTest:startForwardTest}
+            style={{padding:"6px 16px",borderRadius:"6px",border:`1px solid ${RED}`,background:running?RED+"22":RED,
+              color:running?RED:TEXT,fontSize:"12px",fontWeight:"600",cursor:"pointer"}}>
+            {running?"⏸ Stop":"▶ Live"}
+          </button>
+        )}
+        {mode==="backtest"&&btCandles.length>0&&(
+          <button className="btn" onClick={()=>setBtRunning(r=>!r)}
+            style={{padding:"6px 16px",borderRadius:"6px",border:`1px solid ${PURPLE}`,
+              background:btRunning?PURPLE+"22":PURPLE,color:btRunning?PURPLE:TEXT,fontSize:"12px",fontWeight:"600",cursor:"pointer"}}>
+            {btRunning?"⏸ Pause":"▶ Play"}
+          </button>
+        )}
+        <button className="btn" onClick={()=>{
+          const runData={
+            runNum:rRunNum.current,
+            startBal:rStartBal.current,
+            endBal:rBalance.current,
+            trades:rStats.current.total,
+            wins:rStats.current.w,
+            losses:rStats.current.l,
+            tp3:rStats.current.tp3,
+            pnl:+(rStats.current.pnl).toFixed(2),
+            locked:rLockedProfits.current,
+            duration:rSessionSecs.current,
+            log:[...rLog.current],
+            ts:Date.now(),
+          };
+          setShowResetModal(true);
+          setPendingReset(runData);
+          rRunNum.current++;
+        }} style={{padding:"6px 11px",borderRadius:"6px",border:`1px solid ${BORDER}`,background:"transparent",color:DIM,fontSize:"12px",cursor:"pointer"}}>↺</button>
+      </div>
+
+      {/* ── STAT STRIP ── */}
+      <div style={{background:"#0c0c0f",borderBottom:`1px solid ${BORDER}`,display:"grid",gridTemplateColumns:"repeat(6,1fr)",flexShrink:0}}>
+        {[
+          {l:"Start",  v:`$${startBal.toFixed(2)}`,  c:BLUE},
+          {l:"Balance",v:`$${balance.toFixed(2)}`,   c:balance>=startBal?GREEN:RED},
+          {l:"Run P&L",v:`${runPnl>=0?"+":""}$${runPnl.toFixed(2)}`,c:runPnl>=0?GREEN:RED},
+          {l:"Live P&L",v:`${(trade?.pnl??0)>=0?"+":""}$${(trade?.pnl??0).toFixed(2)}`,c:(trade?.pnl??0)>=0?GREEN:RED},
+          {l:"WR",     v:total>0?`${wr}%`:"—",       c:wr>55?GREEN:wr>40?GOLD:total>0?RED:DIM},
+          {l:"DD",     v:`${dd}%`,                   c:dd<10?GREEN:dd<20?GOLD:RED},
+        ].map(({l,v,c})=>(
+          <div key={l} style={{padding:"7px 8px",borderRight:`1px solid ${BORDER}`}}>
+            <div style={{fontSize:"7.5px",color:DIM,letterSpacing:"0.06em",marginBottom:"2px",textTransform:"uppercase"}}>{l}</div>
+            <div style={{fontSize:"12px",fontWeight:"700",color:c,fontFamily:"'JetBrains Mono',monospace"}}>{v}</div>
+          </div>
+        ))}
+      </div>
+
+      {/* Progress + Status */}
+      {lockedProfits>0&&(
+        <div style={{background:"#1a1200",borderBottom:`1px solid ${GOLD}25`,padding:"4px 14px",display:"flex",alignItems:"center",gap:"10px",flexShrink:0}}>
+          <span style={{fontSize:"11px"}}>🔒</span>
+          <span style={{fontSize:"10px",color:GOLD,fontWeight:"600"}}>Locked +${lockedProfits.toFixed(2)}</span>
+          <span style={{fontSize:"9px",color:DIM,flex:1,textAlign:"right"}}>safe · not at risk</span>
+        </div>
+      )}
+      <div style={{background:"#0a0a0c",borderBottom:`1px solid ${BORDER}`,padding:"4px 14px",flexShrink:0}}>
+        <div style={{display:"flex",justifyContent:"space-between",fontSize:"9px",marginBottom:"3px"}}>
+          <span style={{color:DIM}}>Target <span style={{color:GOLD}}>${profitTarget}</span> · {progressPct.toFixed(1)}%</span>
+          <span style={{color:TEXT,fontFamily:"'JetBrains Mono',monospace",fontSize:"9px"}}>
+            {streak.cur>1&&<span style={{color:streak.dir==="W"?GREEN:RED,marginRight:"8px",fontWeight:"700"}}>{streak.cur}{streak.dir==="W"?"🔥":"💧"}</span>}
+            <span style={{color:DIM}}>${Math.max(0,startBal+profitTarget-balance).toFixed(2)} to go</span>
+          </span>
+        </div>
+        <div style={{height:"3px",background:"#1a1a1a",borderRadius:"2px",overflow:"hidden"}}>
+          <div style={{height:"100%",width:`${progressPct}%`,
+            background:progressPct>=100?GOLD:progressPct>=60?GREEN:progressPct>=30?BLUE:RED,
+            borderRadius:"2px",transition:"width .5s"}}/>
+        </div>
+      </div>
+      <div style={{background:"#080809",borderBottom:`1px solid ${BORDER}`,padding:"3px 14px",display:"flex",alignItems:"center",gap:"6px",flexShrink:0,maxHeight:"36px",overflow:"hidden"}}>
+        <span style={{width:"6px",height:"6px",borderRadius:"50%",flexShrink:0,
+          background:phase==="IN_TRADE"?GOLD:phase==="SCANNING"?GREEN:running||btRunning?DIM:"#2a2a2a",
+          animation:phase==="SCANNING"?"pulse 1.5s infinite":"none"}}/>
+        <span style={{fontSize:"9.5px",fontFamily:"'JetBrains Mono',monospace",flex:1,
+          overflow:"hidden",display:"-webkit-box",WebkitLineClamp:2,WebkitBoxOrient:"vertical",
+          lineHeight:"1.35",maxHeight:"calc(9.5px * 1.35 * 2)",
+          color:status.includes("🔥")||status.includes("✅")||status.includes("🏆")?GREEN:
+            status.includes("❌")||status.includes("🛑")?RED:MUTED}}>
+          {mode==="backtest"&&btCandles.length>0?`[${btIdx}/${btCandles.length}] `:""}{status}
+        </span>
+        <SpreadPill spread={liveSpread} inst={instrument}/>
+        {lastSignalVotes&&<VoteBar buyVotes={lastSignalVotes.buy} sellVotes={lastSignalVotes.sell}/>}
+        {lastMTFBias!==0&&<MTFBadge bias={lastMTFBias}/>}
+        <span style={{fontSize:"8px",color:DIM,fontFamily:"'JetBrains Mono',monospace",flexShrink:0}}>ATR {liveATR}</span>
+      </div>
+
+      {/* Tabs */}
+      <div style={{display:"flex",background:PANEL,borderBottom:`1px solid ${BORDER}`,padding:"0 8px",flexShrink:0,overflowX:"auto"}}>
+        {TABS.map(t=>(
+          <button key={t.id} className="tab" onClick={()=>setTab(t.id)}
+            style={{padding:"8px 12px",background:"none",border:"none",fontSize:"10.5px",fontWeight:"500",cursor:"pointer",
+              color:tab===t.id?TEXT:DIM,borderBottom:`2px solid ${tab===t.id?RED:"transparent"}`,transition:"color .15s",whiteSpace:"nowrap"}}>
+            {t.label}
+          </button>
+        ))}
+      </div>
+
+      {/* ════════ CONTENT ════════ */}
+      {tab==="chart"?(
+        /* Chart tab — fixed layout, chart never shifts */
+        <div style={{flex:1,display:"flex",flexDirection:"column",overflow:"hidden",padding:"6px 10px",gap:"4px"}}>
+
+          {/* Backtest replay controls — collapsible, fixed height */}
+          {mode==="backtest"&&btCandles.length>0&&(
+            <BtControls
+              btRunning={btRunning} setBtRunning={setBtRunning}
+              replayMode={replayMode} setReplayMode={setReplayMode}
+              replaySpeed={replaySpeed} setReplaySpeed={setReplaySpeed}
+              rReplaySpeed={rReplaySpeed}
+              btIdx={btIdx} btCandles={btCandles}
+              replayStep={replayStep}
+            />
+          )}
+
+          {/* Forward test status */}
+          {mode==="forward"&&(
+            <div style={{flexShrink:0,background:PANEL,borderRadius:"6px",border:`1px solid ${running?RED+"40":BORDER}`,padding:"6px 10px",display:"flex",gap:"8px",alignItems:"center"}}>
+              <span style={{fontSize:"8px",color:running?RED:DIM,animation:running?"blink 1.5s infinite":"none"}}>●</span>
+              <div style={{flex:1,minWidth:0}}>
+                <div style={{fontSize:"9px",color:running?RED:DIM,fontWeight:"600",overflow:"hidden",whiteSpace:"nowrap",textOverflow:"ellipsis"}}>{liveStatus||"Live feed inactive"}</div>
+              </div>
+              <div style={{fontSize:"8px",color:GREEN,fontFamily:"'JetBrains Mono',monospace",flexShrink:0,fontWeight:"700"}}>DERIV ✅</div>
+            </div>
+          )}
+
+          {/* Trade bars — fixed height containers so chart never shifts */}
+          <div style={{flexShrink:0,minHeight:"22px"}}>
+            {trade&&(
+              <div style={{display:"flex",alignItems:"center",gap:"6px",padding:"3px 8px",
+                background:PANEL,borderRadius:"5px",borderLeft:`2px solid ${trade.dir==="BUY"?GREEN:RED}`,
+                border:`1px solid ${trade.dir==="BUY"?GREEN+"20":RED+"20"}`}}>
+                <span style={{fontSize:"10px",fontWeight:"700",color:trade.dir==="BUY"?GREEN:RED,fontFamily:"'JetBrains Mono',monospace",flexShrink:0}}>{trade.dir}</span>
+                {trade.trailing&&<span style={{fontSize:"8px",color:GOLD,flexShrink:0}}>TRAIL●</span>}
+                {trade.beDone&&!trade.trailing&&<span style={{fontSize:"8px",color:BLUE,flexShrink:0}}>BE✓</span>}
+                {trade.p1Done&&<span style={{fontSize:"8px",color:GREEN,flexShrink:0}}>TP1✓</span>}
+                {trade.p2Done&&<span style={{fontSize:"8px",color:GREEN,flexShrink:0}}>TP2✓</span>}
+                {trade.p3Done&&<span style={{fontSize:"8px",color:GOLD,flexShrink:0}}>TP3🏆</span>}
+                <span style={{fontSize:"8px",color:DIM,fontFamily:"'JetBrains Mono',monospace",flexShrink:0,overflow:"hidden",whiteSpace:"nowrap"}}>
+                  E:{trade.entry.toFixed(2)} SL:{trade.sl.toFixed(2)} TP1:{trade.tp1.toFixed(2)}
+                </span>
+                <span style={{marginLeft:"auto",fontSize:"12px",fontWeight:"700",color:trade.pnl>=0?GREEN:RED,fontFamily:"'JetBrains Mono',monospace",flexShrink:0}}>
+                  {trade.pnl>=0?"+":""}${trade.pnl.toFixed(2)}
+                </span>
+              </div>
+            )}
+          </div>
+
+          {/* Chart — fills all remaining space */}
+          <div style={{flex:1,minHeight:0}}>
+            <Chart candles={candles} trade={trade} livePrice={mode==="forward"?livePrice:null} height={360} replayIdx={mode==="backtest"?btIdx:null}/>
+          </div>
+        </div>
+      ):(
+      <div style={{flex:1,overflowY:"auto",overflowX:"hidden",padding:"10px 14px",display:"flex",flexDirection:"column",gap:"10px",overscrollBehaviorX:"none"}}>
+
+        {/* ── ENGINE / MODE TAB ── */}
+        {tab==="engine"&&(
+          <div style={{display:"flex",flexDirection:"column",gap:"10px"}}>
+
+            {/* Mode selector */}
+            <div style={{background:PANEL,borderRadius:"8px",border:`1px solid ${BORDER}`,padding:"14px"}}>
+              <div style={{fontSize:"10px",color:DIM,marginBottom:"12px",textTransform:"uppercase"}}>Select Mode</div>
+              <div style={{display:"flex",flexDirection:"column",gap:"8px"}}>
+                {[
+                  {id:"backtest",icon:"⏪",title:"Backtest",desc:`Replay real ${INSTRUMENTS[instrument]?.label||"XAU/USD"} 1M candles from history. Choose range below.`,col:PURPLE},
+                  {id:"forward",icon:"📡",title:"Forward Test (Live)",desc:`Fetches prev+today candles first, then connects to live ${INSTRUMENTS[instrument]?.label||"XAU/USD"}. Bot trades on real-time 1M candles.`,col:RED},
+                  {id:"sim",icon:"🎮",title:"Simulation",desc:"Fast sim mode with synthetic candles. Good for testing logic quickly.",col:BLUE},
+                ].map(({id,icon,title,desc,col})=>(
+                  <button key={id} onClick={()=>{setMode(id);setStatus(id==="sim"?"Sim mode ready":"Choose settings below, then load data.");}}
+                    style={{background:mode===id?col+"15":"#0d0d0f",border:`1.5px solid ${mode===id?col:BORDER}`,
+                      borderRadius:"8px",padding:"12px",cursor:"pointer",textAlign:"left"}}>
+                    <div style={{display:"flex",gap:"10px",alignItems:"center"}}>
+                      <span style={{fontSize:"20px"}}>{icon}</span>
+                      <div>
+                        <div style={{fontSize:"12px",fontWeight:"700",color:mode===id?col:TEXT}}>{title}</div>
+                        <div style={{fontSize:"9px",color:DIM,marginTop:"2px"}}>{desc}</div>
+                      </div>
+                      {mode===id&&<span style={{marginLeft:"auto",fontSize:"12px",color:col}}>✓</span>}
+                    </div>
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Backtest config */}
+            {mode==="backtest"&&(
+              <div style={{background:PANEL,borderRadius:"8px",border:`1px solid ${PURPLE}30`,padding:"14px"}}>
+                <div style={{fontSize:"10px",color:PURPLE,marginBottom:"12px",textTransform:"uppercase",fontWeight:"600"}}>⏪ Backtest Settings</div>
+
+                <div style={{fontSize:"9px",color:DIM,marginBottom:"8px"}}>Lookback range</div>
+                <div style={{display:"flex",gap:"5px",flexWrap:"wrap",marginBottom:"14px"}}>
+                  {[{v:"2weeks",l:"2W"},{v:"1month",l:"1M"},{v:"3months",l:"3M"},{v:"6months",l:"6M"},
+                    {v:"1year",l:"1Y"},{v:"2years",l:"2Y"},{v:"5years",l:"5Y"}].map(({v,l})=>(
+                    <button key={v} onClick={()=>setBtRange(v)} style={{padding:"5px 10px",borderRadius:"5px",
+                      background:btRange===v?PURPLE+"22":"#0d0d0f",border:`1px solid ${btRange===v?PURPLE:BORDER}`,
+                      color:btRange===v?PURPLE:MUTED,fontSize:"10px",cursor:"pointer",fontFamily:"'JetBrains Mono',monospace"}}>
+                      {l}
+                    </button>
+                  ))}
+                </div>
+
+                <div style={{padding:"8px 10px",background:"#0a1a0a",borderRadius:"5px",fontSize:"8px",lineHeight:"1.8",marginBottom:"12px",border:`1px solid ${GREEN}20`}}>
+                  <span style={{color:GREEN,fontWeight:"700"}}>✅ Deriv WebSocket — NO API key needed, ever.</span><br/>
+                  <span style={{color:DIM}}>Real OHLCV candles via Deriv's public API. Up to 5000 candles/page, paginated for longer ranges.</span>
+                </div>
+
+                <button onClick={loadBacktestData} disabled={btLoading}
+                  style={{width:"100%",padding:"11px",borderRadius:"8px",
+                    background:btLoading?"#222":PURPLE,border:"none",color:btLoading?DIM:TEXT,
+                    fontSize:"12px",fontWeight:"700",cursor:btLoading?"not-allowed":"pointer",
+                    display:"flex",alignItems:"center",justifyContent:"center",gap:"8px"}}>
+                  {btLoading&&<span className="spinner"/>}
+                  {btLoading?"Loading from Deriv...":"⚡ Load Candles (No API Key)"}
+                </button>
+                {btStatus&&<div style={{marginTop:"8px",fontSize:"9px",
+                  color:btStatus.startsWith("✓")||btStatus.startsWith("✅")?GREEN:btStatus.startsWith("❌")?RED:GOLD,
+                  fontFamily:"'JetBrains Mono',monospace",lineHeight:"1.8"}}>{btStatus}</div>}
+
+                {btCandles.length>0&&(
+                  <div style={{marginTop:"10px",padding:"8px 10px",background:"#0a1a0a",borderRadius:"6px",fontSize:"9px",color:GREEN,lineHeight:"1.7",border:`1px solid ${GREEN}20`}}>
+                    ✅ {btCandles.length.toLocaleString()} real {INSTRUMENTS[instrument]?.label||"XAU/USD"} 1M candles loaded via Deriv<br/>
+                    Range: {fmtDateShort(btCandles[0]?.ts)} → {fmtDateShort(btCandles[btCandles.length-1]?.ts)}<br/>
+                    MTF stacks built: 1M · 5M · 15M · 1H · 4H · 1D ✓<br/>
+                    <span style={{color:DIM}}>No API key used · Deriv public feed</span>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* Forward test config — Deriv only */}
+            {mode==="forward"&&(
+              <div style={{background:PANEL,borderRadius:"8px",border:`1px solid ${RED}30`,padding:"14px"}}>
+                <div style={{fontSize:"10px",color:RED,marginBottom:"8px",textTransform:"uppercase",fontWeight:"600"}}>📡 Live Feed · Deriv WebSocket</div>
+                <div style={{padding:"8px 10px",background:"#0a1a0a",borderRadius:"6px",fontSize:"9px",color:GREEN,lineHeight:"1.7",border:`1px solid ${GREEN}20`,marginBottom:"12px"}}>
+                  ✅ <span style={{fontWeight:"700"}}>No API key required.</span><br/>
+                  Loads 3 days of real 1M candles (prev + today) from Deriv, then connects live ticks. MTF stacks are built on-the-fly from the same feed.
+                </div>
+                <button onClick={running?stopForwardTest:startForwardTest}
+                  style={{width:"100%",padding:"11px",borderRadius:"8px",background:running?RED+"22":RED,
+                    border:`1px solid ${RED}`,color:running?RED:TEXT,fontSize:"12px",fontWeight:"700",cursor:"pointer"}}>
+                  {running?"⏸ Stop Live Feed":"▶ Start Forward Test"}
+                </button>
+                {liveStatus&&<div style={{marginTop:"8px",fontSize:"9px",color:running?GREEN:DIM,fontFamily:"'JetBrains Mono',monospace"}}>{liveStatus}</div>}
+              </div>
+            )}
+
+            {/* MTF info */}
+            <div style={{background:PANEL,borderRadius:"8px",border:`1px solid ${BORDER}`,padding:"14px"}}>
+              <div style={{fontSize:"10px",color:DIM,marginBottom:"10px",textTransform:"uppercase"}}>📊 MTF Stack</div>
+              {[
+                {tf:"1M",role:"Entry timeframe — signals fire here only",w:"—"},
+                {tf:"5M",role:"Short-term momentum filter",w:"0.5×"},
+                {tf:"15M",role:"Intraday structure & trend",w:"1.0×"},
+                {tf:"1H",role:"Session-level trend direction",w:"1.5×"},
+                {tf:"4H",role:"Major swing trend",w:"2.0×"},
+                {tf:"1D",role:"Overall market bias (highest weight)",w:"2.5×"},
+              ].map(({tf,role,w})=>{
+                const tfc=tfCandles;
+                const key={tf:"1M",fn:"m5",role:""}
+                // just show status
+                const hasData=tf==="1M"?candles.length>0:
+                  tf==="5M"?!!(tfc.m5&&tfc.m5.length):
+                  tf==="15M"?!!(tfc.m15&&tfc.m15.length):
+                  tf==="1H"?!!(tfc.h1&&tfc.h1.length):
+                  tf==="4H"?!!(tfc.h4&&tfc.h4.length):
+                  !!(tfc.d1&&tfc.d1.length);
+                return(
+                  <div key={tf} style={{display:"flex",alignItems:"center",gap:"8px",padding:"5px 0",borderBottom:`1px solid ${BORDER}22`}}>
+                    <span style={{fontSize:"10px",fontWeight:"700",color:GOLD,fontFamily:"'JetBrains Mono',monospace",minWidth:"28px"}}>{tf}</span>
+                    <span style={{flex:1,fontSize:"9px",color:DIM}}>{role}</span>
+                    <span style={{fontSize:"8px",color:DIM,minWidth:"24px",textAlign:"right"}}>{w}</span>
+                    <span style={{fontSize:"8px",color:hasData?GREEN:DIM}}>{hasData?"✓":"–"}</span>
+                  </div>
+                );
+              })}
+              <div style={{marginTop:"8px",fontSize:"9px",color:DIM,lineHeight:"1.6",padding:"6px 10px",background:"#0a0a0e",borderRadius:"5px"}}>
+                💡 All 1M candles are aggregated on-the-fly into each timeframe. Signal on 1M only fires when HTF bias agrees — or requires 2 extra confirms if trading against the HTF trend.
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* ── STRATEGIES TAB ── */}
+        {tab==="strategies"&&(
+          <div style={{display:"flex",flexDirection:"column",gap:"8px"}}>
+            <div style={{background:PANEL,borderRadius:"8px",border:`1px solid ${PURPLE}30`,padding:"14px",animation:"godGlow 3s ease infinite"}}>
+              <div style={{fontSize:"10px",color:PURPLE,fontWeight:"700",marginBottom:"6px",textTransform:"uppercase"}}>⚡ 16 Strategy Confluence Engine · Sniper / Scalp / Balanced</div>
+              <div style={{fontSize:"9px",color:DIM,lineHeight:"1.7"}}>
+                All 16 strategies vote on every 1M candle. A sniper trade fires when <span style={{color:GOLD,fontWeight:"700"}}>≥{Math.max(minConf,4)}</span> strategies agree with strength &gt;70% (wide RR 1:3–1:5). A scalp trade fires when <span style={{color:BLUE,fontWeight:"700"}}>≥{minConf}</span> strategies agree with strength &gt;40% (tight RR 1:1–1:2). Market state auto-selects: <span style={{color:GOLD}}>🎯 TRENDING→SNIPER</span> · <span style={{color:BLUE}}>📊 RANGING→SCALP</span> · <span style={{color:GREEN}}>⚖ NORMAL→BALANCED</span>.
+              </div>
+              <div style={{marginTop:"8px",display:"flex",gap:"6px"}}>
+                <div style={{flex:1,background:"#0d0d0f",borderRadius:"6px",padding:"8px",textAlign:"center",border:`1px solid ${GOLD}20`}}>
+                  <div style={{fontSize:"8px",color:DIM,marginBottom:"2px"}}>🎯 Sniper</div>
+                  <div style={{fontSize:"13px",fontWeight:"700",color:GOLD,fontFamily:"'JetBrains Mono',monospace"}}>RR 1:3+</div>
+                  <div style={{fontSize:"7px",color:DIM,marginTop:"1px"}}>2% risk/trade</div>
+                </div>
+                <div style={{flex:1,background:"#0d0d0f",borderRadius:"6px",padding:"8px",textAlign:"center",border:`1px solid ${GREEN}20`}}>
+                  <div style={{fontSize:"8px",color:DIM,marginBottom:"2px"}}>⚖ Balanced</div>
+                  <div style={{fontSize:"13px",fontWeight:"700",color:GREEN,fontFamily:"'JetBrains Mono',monospace"}}>RR 1:2+</div>
+                  <div style={{fontSize:"7px",color:DIM,marginTop:"1px"}}>1.2% risk/trade</div>
+                </div>
+                <div style={{flex:1,background:"#0d0d0f",borderRadius:"6px",padding:"8px",textAlign:"center",border:`1px solid ${BLUE}20`}}>
+                  <div style={{fontSize:"8px",color:DIM,marginBottom:"2px"}}>📊 Scalp</div>
+                  <div style={{fontSize:"13px",fontWeight:"700",color:BLUE,fontFamily:"'JetBrains Mono',monospace"}}>RR 1:1+</div>
+                  <div style={{fontSize:"7px",color:DIM,marginTop:"1px"}}>0.8% risk/trade</div>
+                </div>
+                <div style={{flex:1,background:"#0d0d0f",borderRadius:"6px",padding:"8px",textAlign:"center",border:`1px solid ${PURPLE}20`}}>
+                  <div style={{fontSize:"8px",color:DIM,marginBottom:"2px"}}>MTF layers</div>
+                  <div style={{fontSize:"20px",fontWeight:"700",color:PURPLE,fontFamily:"'JetBrains Mono',monospace"}}>5</div>
+                </div>
+              </div>
+            </div>
+
+            {STRATEGY_DEFS.map((s)=>(
+              <div key={s.id} style={{background:PANEL,borderRadius:"8px",border:`1px solid ${BORDER}`,padding:"12px"}}>
+                <div style={{display:"flex",alignItems:"center",gap:"8px",marginBottom:"4px"}}>
+                  <span style={{fontSize:"9px",color:DIM,fontFamily:"'JetBrains Mono',monospace",minWidth:"22px"}}>{s.id}</span>
+                  <span style={{fontSize:"11px",fontWeight:"700",color:GOLD,fontFamily:"'JetBrains Mono',monospace"}}>{s.name}</span>
+                </div>
+                <div style={{fontSize:"9px",color:MUTED,lineHeight:"1.6",paddingLeft:"30px"}}>{s.desc}</div>
+              </div>
+            ))}
+            <div style={{padding:"10px 12px",background:"#0d0d0f",borderRadius:"6px",fontSize:"9px",color:DIM,lineHeight:"1.7",border:`1px solid ${BORDER}`}}>
+              💡 Tightened trailing: 0.70×ATR (entry→TP1) → 0.30×ATR (TP1→TP2) → 0.12×ATR (TP2→TP3) → 0.06×ATR (TP3+). BE fires at 20% profit. WebSocket feeds trail 20% tighter. Low/Medium news traded actively. High impact = blackout. <span style={{color:GOLD}}>🎯 Sniper RR 1:3→1:5</span> · <span style={{color:BLUE}}>📊 Scalp RR 1:1→1:2</span>.
+            </div>
+          </div>
+        )}
+
+        {/* ── SESSIONS TAB ── */}
+        {tab==="heatmap"&&(
+          <div style={{display:"flex",flexDirection:"column",gap:"10px"}}>
+            <div style={{background:PANEL,borderRadius:"8px",border:`1px solid ${BORDER}`,padding:"14px"}}>
+              <p style={{fontSize:"10px",color:DIM,marginBottom:"10px",textTransform:"uppercase"}}>Win Rate by Hour (GMT)</p>
+              <div style={{display:"flex",gap:"3px",flexWrap:"wrap"}}>
+                {Array.from({length:24},(_,h)=>{
+                  const d=hourStats[h],wr2=d&&d.trades>0?d.wins/d.trades:null;
+                  const kz2=kzAt(h);
+                  const bg=wr2===null?"#1a1a1a":wr2>0.65?"#14532d":wr2>0.45?"#3d2c00":"#3d0a10";
+                  const col2=wr2===null?DIM:wr2>0.65?GREEN:wr2>0.45?GOLD:RED;
+                  return(<div key={h}
+                    style={{width:"27px",height:"38px",background:bg,borderRadius:"3px",
+                      border:`1.5px solid ${kz2?kz2.c+"55":BORDER}`,display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",gap:"1px"}}>
+                    <span style={{fontSize:"6px",color:DIM,fontFamily:"'JetBrains Mono',monospace"}}>{String(h).padStart(2,"0")}</span>
+                    {d&&d.trades>0&&<>
+                      <span style={{fontSize:"7px",color:col2,fontWeight:"700",fontFamily:"'JetBrains Mono',monospace"}}>{Math.round(wr2*100)}%</span>
+                      <span style={{fontSize:"5.5px",color:DIM}}>{d.trades}t</span>
+                    </>}
+                  </div>);
+                })}
+              </div>
+              <div style={{marginTop:"8px",fontSize:"8px",color:DIM}}>🟢 &gt;65% · 🟡 45–65% · 🔴 &lt;45% · Colored border = killzone</div>
+            </div>
+            <div style={{background:PANEL,borderRadius:"8px",border:`1px solid ${BORDER}`,padding:"12px"}}>
+              <div style={{fontSize:"10px",color:DIM,marginBottom:"10px",textTransform:"uppercase"}}>Session P&L</div>
+              <div style={{display:"grid",gridTemplateColumns:"repeat(3,1fr)",gap:"8px"}}>
+                {[{l:"🇬🇧 London",v:sessPnl.london,kz:"LON"},{l:"🇺🇸 NY",v:sessPnl.ny,kz:"NYO"},{l:"🗾 Tokyo",v:sessPnl.tokyo,kz:"TKY"}]
+                  .map(({l,v,kz:k})=>{
+                    const kzC=KZS.find(x=>x.sh===k)?.c||MUTED;
+                    return(<div key={l} style={{background:"#0d0d0f",padding:"10px",borderRadius:"6px",textAlign:"center",border:`1px solid ${kzC}20`}}>
+                      <div style={{fontSize:"9px",color:DIM,marginBottom:"4px"}}>{l}</div>
+                      <div style={{fontSize:"16px",fontWeight:"700",color:v>=0?GREEN:RED,fontFamily:"'JetBrains Mono',monospace"}}>{v>=0?"+":""}${v.toFixed(2)}</div>
+                    </div>);
+                  })}
+              </div>
+            </div>
+            <div style={{display:"grid",gridTemplateColumns:"repeat(5,1fr)",gap:"6px"}}>
+              {KZS.map(k=>{const active=hour>=k.s&&hour<k.e;return(
+                <div key={k.n} style={{background:PANEL,borderRadius:"8px",padding:"10px 8px",textAlign:"center",
+                  border:`1px solid ${active?k.c+"50":BORDER}`,boxShadow:active?`0 0 12px ${k.c}18`:"none",transition:"all .3s"}}>
+                  <div style={{fontSize:"10px",fontWeight:"700",color:active?k.c:DIM}}>{k.sh}</div>
+                  <div style={{fontSize:"8px",color:DIM}}>{k.s}–{k.e}</div>
+                  {active&&<div style={{fontSize:"8px",color:k.c,marginTop:"3px",animation:"blink 1.5s infinite"}}>ACTIVE</div>}
+                </div>
+              );})}
+            </div>
+          </div>
+        )}
+
+        {/* ── LOG TAB ── */}
+        {tab==="log"&&(
+          <div>
+            <div style={{display:"flex",justifyContent:"space-between",fontSize:"10px",color:DIM,marginBottom:"10px",fontFamily:"'JetBrains Mono',monospace"}}>
+              <span>{stats.w}W · {stats.l}L · {total>0?wr+"% WR":"—"} · {stats.tp3} TP3</span>
+              <span style={{color:stats.pnl>=0?GREEN:RED,fontWeight:"600"}}>{stats.pnl>=0?"+":""}${stats.pnl.toFixed(2)}</span>
+            </div>
+            {log.length===0?(
+              <div style={{padding:"48px",textAlign:"center",color:DIM}}>
+                <div style={{fontSize:"28px",marginBottom:"10px"}}>🎭</div>
+                <div style={{fontSize:"12px"}}>No trades yet</div>
+                <div style={{fontSize:"9px",marginTop:"6px",color:DIM}}>Load backtest data or start forward test in the Mode tab</div>
+              </div>
+            ):log.map((e,i)=>(
+              <div key={i} style={{display:"flex",gap:"6px",alignItems:"center",padding:"7px 10px",marginBottom:"3px",
+                borderRadius:"6px",background:e.won?"#071207":"#120507",borderLeft:`3px solid ${e.won?GREEN:RED}`,
+                animation:i===0?"slideIn .15s ease":"none",flexWrap:"wrap"}}>
+                <span style={{color:e.won?GREEN:RED,fontWeight:"700",fontSize:"10px",fontFamily:"'JetBrains Mono',monospace",flexShrink:0}}>
+                  {e.result==="TP3🏆"?"🏆":e.result.startsWith("TP")?"🎯":e.won?"✅":"❌"} {e.result}
+                </span>
+                <span style={{fontSize:"10px",color:e.dir==="BUY"?GREEN:RED,flexShrink:0,fontWeight:"600"}}>{e.dir}</span>
+                {e.tradeMode&&<span style={{fontSize:"7px",color:e.tradeMode==="SNIPER"?GOLD:e.tradeMode==="SCALP"?BLUE:GREEN,padding:"1px 4px",background:"#1a1a1a",borderRadius:"3px",flexShrink:0,fontFamily:"'JetBrains Mono',monospace"}}>{e.tradeMode==="SNIPER"?"🎯":e.tradeMode==="SCALP"?"📊":"⚖"}</span>}
+                {e.strength!=null&&<span style={{fontSize:"8px",color:e.strength>=90?GOLD:DIM,flexShrink:0,fontFamily:"'JetBrains Mono',monospace",padding:"1px 4px",background:e.strength>=90?GOLD+"12":"#1a1a1a",borderRadius:"3px"}}>{e.strength}%</span>}
+                <span style={{fontSize:"8.5px",color:DIM,fontFamily:"'JetBrains Mono',monospace",flexShrink:0}}>{e.entry}→{e.exitP}</span>
+                {e.ts&&<span style={{fontSize:"8px",color:"#333",flexShrink:0}}>{fmtDateShort(e.ts)}</span>}
+                <span style={{fontSize:"8px",color:DIM,flex:1,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{e.confirms}</span>
+                <span style={{fontFamily:"'JetBrains Mono',monospace",fontWeight:"700",fontSize:"11px",color:e.pnl>=0?GREEN:RED,flexShrink:0}}>{e.pnl>=0?"+":""}${e.pnl.toFixed(2)}</span>
+              </div>
+            ))}
+          </div>
+        )}
+
+        {/* ── HISTORY TAB ── */}
+        {tab==="history"&&(
+          <div style={{display:"flex",flexDirection:"column",gap:"10px"}}>
+            {/* Summary banner */}
+            <div style={{background:PANEL,borderRadius:"8px",border:`1px solid ${GOLD}30`,padding:"12px 14px",display:"flex",justifyContent:"space-between",alignItems:"center"}}>
+              <div>
+                <div style={{fontSize:"10px",color:DIM,marginBottom:"3px",textTransform:"uppercase"}}>All Runs</div>
+                <div style={{fontSize:"22px",fontWeight:"700",color:GOLD,fontFamily:"'JetBrains Mono',monospace"}}>{runHistory.length}</div>
+              </div>
+              {runHistory.length>0&&(()=>{
+                const totalPnl=runHistory.reduce((s,r)=>s+(r.endBal-r.startBal),0);
+                const won=runHistory.filter(r=>r.endBal>=r.startBal).length;
+                const allTrades=runHistory.reduce((s,r)=>s+(r.trades||0),0);
+                const allWins=runHistory.reduce((s,r)=>s+(r.wins||0),0);
+                const allTP3=runHistory.reduce((s,r)=>s+(r.tp3||0),0);
+                const allLocked=runHistory.reduce((s,r)=>s+(r.locked||0),0);
+                return(<>
+                  <div style={{textAlign:"center"}}>
+                    <div style={{fontSize:"8px",color:DIM,marginBottom:"3px"}}>Run Win Rate</div>
+                    <div style={{fontSize:"16px",fontWeight:"700",color:GREEN,fontFamily:"'JetBrains Mono',monospace"}}>{Math.round(won/runHistory.length*100)}%</div>
+                    <div style={{fontSize:"8px",color:DIM}}>{won}W · {runHistory.length-won}L</div>
+                  </div>
+                  <div style={{textAlign:"center"}}>
+                    <div style={{fontSize:"8px",color:DIM,marginBottom:"3px"}}>Total P&L</div>
+                    <div style={{fontSize:"16px",fontWeight:"700",color:totalPnl>=0?GREEN:RED,fontFamily:"'JetBrains Mono',monospace"}}>{totalPnl>=0?"+":""}${totalPnl.toFixed(2)}</div>
+                    {allLocked>0&&<div style={{fontSize:"8px",color:GOLD}}>🔒 ${allLocked.toFixed(2)} locked</div>}
+                  </div>
+                  <div style={{textAlign:"right"}}>
+                    <div style={{fontSize:"8px",color:DIM,marginBottom:"3px"}}>All Trades</div>
+                    <div style={{fontSize:"16px",fontWeight:"700",color:TEXT,fontFamily:"'JetBrains Mono',monospace"}}>{allTrades}</div>
+                    <div style={{fontSize:"8px",color:DIM}}>{allTrades>0?Math.round(allWins/allTrades*100):0}% WR · {allTP3} TP3</div>
+                  </div>
+                </>);
+              })()}
+            </div>
+
+            {runHistory.length===0?(
+              <div style={{padding:"48px",textAlign:"center",color:DIM}}>
+                <div style={{fontSize:"28px",marginBottom:"10px"}}>📋</div>
+                <div style={{fontSize:"12px"}}>No runs yet</div>
+                <div style={{fontSize:"9px",marginTop:"6px",color:DIM}}>Press ↺ to end a run and save it here</div>
+              </div>
+            ):runHistory.map((r,i)=>{
+              const pnl=+(r.endBal-r.startBal+( r.locked||0)).toFixed(2);
+              const rawPnl=+(r.endBal-r.startBal).toFixed(2);
+              const won=rawPnl>=0;
+              const wr2=r.trades>0?Math.round(r.wins/r.trades*100):0;
+              const [expanded,setExpanded]=React.useState(false);
+              return(
+                <div key={i} style={{background:PANEL,borderRadius:"8px",
+                  border:`1px solid ${won?GREEN+"30":RED+"30"}`,borderLeft:`3px solid ${won?GREEN:RED}`}}>
+                  {/* Run header — tappable to expand */}
+                  <div onClick={()=>setExpanded(e=>!e)} style={{padding:"12px 14px",cursor:"pointer"}}>
+                    <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:"6px"}}>
+                      <div style={{display:"flex",gap:"8px",alignItems:"center"}}>
+                        <span style={{fontSize:"12px",fontWeight:"700",color:TEXT}}>Run #{r.runNum}</span>
+                        {r.ts&&<span style={{fontSize:"8px",color:DIM,fontFamily:"'JetBrains Mono',monospace"}}>{fmtDateShort(r.ts)}</span>}
+                        {fmtDur(r.duration)&&r.duration>0&&<span style={{fontSize:"8px",color:DIM}}>{fmtDur(r.duration)}</span>}
+                      </div>
+                      <div style={{display:"flex",gap:"8px",alignItems:"center"}}>
+                        <span style={{fontSize:"16px",fontWeight:"700",color:won?GREEN:RED,fontFamily:"'JetBrains Mono',monospace"}}>
+                          {won?"+":""}${rawPnl.toFixed(2)}
+                        </span>
+                        <span style={{fontSize:"10px",color:DIM}}>{expanded?"▲":"▼"}</span>
+                      </div>
+                    </div>
+                    <div style={{display:"flex",gap:"10px",flexWrap:"wrap",fontSize:"9px",color:DIM}}>
+                      <span style={{fontFamily:"'JetBrains Mono',monospace"}}>${r.startBal?.toFixed(2)} → <span style={{color:won?GREEN:RED}}>${r.endBal?.toFixed(2)}</span></span>
+                      <span>{r.trades||0} trades · <span style={{color:wr2>50?GREEN:wr2>35?GOLD:RED,fontWeight:"600"}}>{wr2}% WR</span></span>
+                      {r.tp3>0&&<span style={{color:GOLD}}>🏆 {r.tp3} TP3</span>}
+                      {r.locked>0&&<span style={{color:GOLD}}>🔒 +${r.locked?.toFixed(2)} locked</span>}
+                    </div>
+                  </div>
+                  {/* Expanded: all trades in this run */}
+                  {expanded&&r.log&&r.log.length>0&&(
+                    <div style={{borderTop:`1px solid ${BORDER}`,padding:"10px 12px"}}>
+                      <div style={{fontSize:"9px",color:DIM,marginBottom:"8px",textTransform:"uppercase"}}>
+                        Trade Log · {r.log.length} entries
+                      </div>
+                      {r.log.map((e,j)=>(
+                        <div key={j} style={{display:"flex",gap:"5px",alignItems:"center",padding:"5px 8px",marginBottom:"2px",
+                          borderRadius:"5px",background:e.won?"#071207":"#120507",borderLeft:`2px solid ${e.won?GREEN:RED}`,
+                          flexWrap:"wrap"}}>
+                          <span style={{color:e.won?GREEN:RED,fontWeight:"700",fontSize:"9px",fontFamily:"'JetBrains Mono',monospace",flexShrink:0}}>
+                            {e.result==="TP3🏆"?"🏆":e.result?.startsWith("TP")?"🎯":e.won?"✅":"❌"} {e.result}
+                          </span>
+                          <span style={{fontSize:"9px",color:e.dir==="BUY"?GREEN:RED,flexShrink:0,fontWeight:"600"}}>{e.dir}</span>
+                          {e.strength!=null&&<span style={{fontSize:"7px",color:e.strength>=90?GOLD:DIM,padding:"1px 4px",background:"#1a1a1a",borderRadius:"3px",fontFamily:"'JetBrains Mono',monospace"}}>{e.strength}%</span>}
+                          <span style={{fontSize:"7.5px",color:DIM,fontFamily:"'JetBrains Mono',monospace",flexShrink:0}}>{e.entry}→{e.exitP}</span>
+                          {e.ts&&<span style={{fontSize:"7px",color:"#333",flexShrink:0}}>{fmtDateShort(e.ts)}</span>}
+                          <span style={{flex:1}}/>
+                          <span style={{fontFamily:"'JetBrains Mono',monospace",fontWeight:"700",fontSize:"10px",color:e.pnl>=0?GREEN:RED,flexShrink:0}}>{e.pnl>=0?"+":""}${(+e.pnl).toFixed(2)}</span>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                  {expanded&&(!r.log||r.log.length===0)&&(
+                    <div style={{borderTop:`1px solid ${BORDER}`,padding:"10px 12px",fontSize:"9px",color:DIM,textAlign:"center"}}>No trade log for this run</div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        )}
+
+        {/* ── SETTINGS TAB ── */}
+        {tab==="settings"&&(
+          <div style={{display:"flex",flexDirection:"column",gap:"10px"}}>
+
+            {/* ── INSTRUMENT SELECTOR ── */}
+            <div style={{background:PANEL,borderRadius:"8px",border:`1px solid ${BORDER}`,padding:"14px"}}>
+              <div style={{fontSize:"10px",color:DIM,marginBottom:"12px",textTransform:"uppercase",fontWeight:"600"}}>📊 Select Instrument</div>
+              {(()=>{
+                const switchInst=(key)=>{
+                  const cfg=INSTRUMENTS[key];
+                  setInstrument(key);rInstrument.current=key;_currentInst=key;
+                  setCandles([]);setLivePrice(0);
+                  if(liveFeedRef.current){liveFeedRef.current.close();liveFeedRef.current=null;}
+                  setLiveStatus("");setStatus("→ "+cfg.label+". Select mode and start.");
+                };
+                const groups=[
+                  {label:"Forex & Crypto",col:GOLD,keys:["XAUUSD","BTCUSD"]},
+                  {label:"Synthetics",col:PURPLE,keys:["V75","STEPIDX"]},
+                ];
+                return groups.map(g=>(
+                  <div key={g.label} style={{marginBottom:"10px"}}>
+                    <div style={{fontSize:"8px",color:g.col,marginBottom:"6px",textTransform:"uppercase",letterSpacing:"0.08em"}}>{g.label}</div>
+                    <div style={{display:"flex",gap:"6px"}}>
+                      {g.keys.map(k=>{
+                        const cfg=INSTRUMENTS[k];
+                        const active=instrument===k;
+                        return(
+                          <button key={k} onClick={()=>switchInst(k)}
+                            style={{flex:1,padding:"10px 8px",borderRadius:"7px",cursor:"pointer",
+                              textAlign:"center",transition:"all .15s",
+                              background:active?g.col+"22":"#0d0d0f",
+                              border:`1px solid ${active?g.col:BORDER}`,
+                              color:active?g.col:MUTED,fontWeight:"700",fontSize:"11px"}}>
+                            <div style={{fontSize:"18px",marginBottom:"3px"}}>{cfg.icon}</div>
+                            <div>{cfg.label}</div>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                ));
+              })()}
+            </div>
+
+            <div style={{background:PANEL,borderRadius:"8px",border:`1px solid ${GOLD}25`,padding:"14px"}}>
+              <div style={{fontSize:"10px",color:GOLD,marginBottom:"12px",textTransform:"uppercase",fontWeight:"600"}}>💳 Account Balance</div>
+              <div style={{display:"flex",justifyContent:"space-between",marginBottom:"10px"}}>
+                <div><div style={{fontSize:"9px",color:DIM,marginBottom:"2px"}}>Start</div>
+                  <div style={{fontSize:"18px",fontWeight:"700",color:BLUE,fontFamily:"'JetBrains Mono',monospace"}}>${startBal.toFixed(2)}</div></div>
+                <div style={{textAlign:"right"}}><div style={{fontSize:"9px",color:DIM,marginBottom:"2px"}}>Current</div>
+                  <div style={{fontSize:"18px",fontWeight:"700",color:balance>=startBal?GREEN:RED,fontFamily:"'JetBrains Mono',monospace"}}>${balance.toFixed(2)}</div></div>
+              </div>
+              <div style={{display:"flex",gap:"8px",marginBottom:"8px"}}>
+                <input type="number" value={balInput} onChange={e=>setBalInput(e.target.value)}
+                  onKeyDown={e=>e.key==="Enter"&&applyBalance()} placeholder="Set balance…"
+                  style={{flex:1,background:"#0a0a0e",border:`1px solid ${BORDER}`,borderRadius:"6px",padding:"9px 12px",
+                    color:TEXT,fontSize:"14px",fontFamily:"'JetBrains Mono',monospace",outline:"none"}}/>
+                <button onClick={applyBalance} style={{padding:"9px 16px",borderRadius:"6px",background:GREEN+"22",border:`1px solid ${GREEN}`,color:GREEN,fontSize:"12px",fontWeight:"700",cursor:"pointer"}}>Apply</button>
+              </div>
+              <div style={{display:"flex",gap:"6px",flexWrap:"wrap",marginBottom:"6px"}}>
+                {[10,50,100,200,500,1000].map(v=>(
+                  <button key={v} onClick={()=>quickBal(v)} style={{padding:"5px 11px",borderRadius:"5px",background:"#0d0d0f",border:`1px solid ${BORDER}`,color:MUTED,fontSize:"10px",cursor:"pointer",fontFamily:"'JetBrains Mono',monospace"}}>${v}</button>
+                ))}
+              </div>
+              {balFeedback&&<div style={{fontSize:"10px",color:balFeedback.startsWith("✅")?GREEN:RED,fontFamily:"'JetBrains Mono',monospace"}}>{balFeedback}</div>}
+            </div>
+
+            <div style={{background:PANEL,borderRadius:"8px",border:`1px solid ${GOLD}25`,padding:"14px"}}>
+              <div style={{fontSize:"10px",color:GOLD,marginBottom:"12px",textTransform:"uppercase",fontWeight:"600"}}>🎯 Profit Target & Lock</div>
+              <div style={{background:"#0d0d0f",borderRadius:"7px",padding:"10px 12px",marginBottom:"10px",border:`1px solid ${BORDER}`}}>
+                <div style={{display:"flex",justifyContent:"space-between",marginBottom:"4px"}}>
+                  <span style={{fontSize:"10px",color:DIM}}>Current target</span>
+                  <span style={{fontSize:"14px",fontWeight:"700",color:GOLD,fontFamily:"'JetBrains Mono',monospace"}}>${profitTarget.toFixed(2)}</span>
+                </div>
+                <div style={{display:"flex",justifyContent:"space-between"}}>
+                  <span style={{fontSize:"10px",color:DIM}}>Total locked (90%)</span>
+                  <span style={{fontSize:"14px",fontWeight:"700",color:lockedProfits>0?GREEN:DIM,fontFamily:"'JetBrains Mono',monospace"}}>${lockedProfits.toFixed(2)}</span>
+                </div>
+              </div>
+              <div style={{fontSize:"9px",color:DIM,marginBottom:"10px",padding:"5px 8px",background:"#0a0a0e",borderRadius:"5px",lineHeight:"1.7"}}>
+                💡 Each target hit: <span style={{color:GREEN}}>10% released</span> to trading balance · <span style={{color:GOLD}}>90% locked</span> permanently
+              </div>
+              <div style={{display:"flex",gap:"6px",flexWrap:"wrap"}}>
+                {[100,250,500,1000,2500,5000].map(v=>(
+                  <button key={v} onClick={()=>{rProfitTarget.current=v;setProfitTarget(v);}}
+                    style={{padding:"5px 11px",borderRadius:"5px",background:profitTarget===v?GOLD+"22":"#0d0d0f",
+                      border:`1px solid ${profitTarget===v?GOLD:BORDER}`,color:profitTarget===v?GOLD:MUTED,
+                      fontSize:"10px",cursor:"pointer",fontFamily:"'JetBrains Mono',monospace"}}>${v}</button>
+                ))}
+              </div>
+            </div>
+
+            <div style={{background:PANEL,borderRadius:"8px",border:`1px solid ${BORDER}`,padding:"14px"}}>
+              <div style={{fontSize:"10px",color:DIM,marginBottom:"14px",textTransform:"uppercase"}}>Risk Controls</div>
+              <div style={{marginBottom:"16px"}}>
+                <div style={{display:"flex",justifyContent:"space-between",fontSize:"12px",marginBottom:"8px"}}>
+                  <span style={{color:MUTED}}>Max daily loss</span>
+                  <span style={{color:RED,fontWeight:"700",fontFamily:"'JetBrains Mono',monospace"}}>{maxLoss}%</span>
+                </div>
+                <input type="range" min="3" max="20" step="1" value={maxLoss} onChange={e=>setMaxLoss(+e.target.value)}/>
+              </div>
+              <div>
+                <div style={{display:"flex",justifyContent:"space-between",fontSize:"12px",marginBottom:"8px"}}>
+                  <span style={{color:MUTED}}>Min confirms</span>
+                  <span style={{color:GOLD,fontWeight:"700",fontFamily:"'JetBrains Mono',monospace"}}>{minConf} / 16</span>
+                </div>
+                <input type="range" min="2" max="7" step="1" value={minConf} onChange={e=>setMinConf(+e.target.value)}/>
+                <div style={{display:"flex",justifyContent:"space-between",fontSize:"9px",color:DIM,marginTop:"3px"}}>
+                  <span>2 — aggressive</span><span>7 — ultra-selective</span>
+                </div>
+                <div style={{marginTop:"8px",padding:"6px 10px",background:"#0a0a0e",borderRadius:"5px",fontSize:"8px",color:DIM,lineHeight:"1.6"}}>
+                  💡 Recommended: <span style={{color:GOLD}}>3–4</span> balanced · <span style={{color:PURPLE}}>5–6</span> sniper mode
+                </div>
+              </div>
+            </div>
+
+            <div style={{background:PANEL,borderRadius:"8px",border:`1px solid ${BORDER}`,padding:"14px"}}>
+              <div style={{fontSize:"10px",color:DIM,marginBottom:"12px",textTransform:"uppercase"}}>📊 Session Summary</div>
+              <div style={{display:"grid",gridTemplateColumns:"repeat(2,1fr)",gap:"8px"}}>
+                {[
+                  {l:"Trades",v:stats.total,c:TEXT},{l:"Win Rate",v:total>0?`${wr}%`:"—",c:wr>55?GREEN:wr>40?GOLD:DIM},
+                  {l:"TP3 Hits 🏆",v:stats.tp3,c:GOLD},{l:"Total P&L",v:`${stats.pnl>=0?"+":""}$${stats.pnl.toFixed(2)}`,c:stats.pnl>=0?GREEN:RED},
+                  {l:"Peak Bal",v:`$${peakBal.toFixed(2)}`,c:BLUE},{l:"Day Trades",v:dayTrades,c:MUTED},
+                ].map(({l,v,c})=>(
+                  <div key={l} style={{background:"#0d0d0f",padding:"9px 10px",borderRadius:"6px",border:`1px solid ${BORDER}`}}>
+                    <div style={{fontSize:"8px",color:DIM,marginBottom:"2px",textTransform:"uppercase"}}>{l}</div>
+                    <div style={{fontSize:"12px",fontWeight:"700",color:c,fontFamily:"'JetBrains Mono',monospace"}}>{v}</div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div style={{background:PANEL,borderRadius:"8px",border:`1px solid ${BORDER}`,padding:"14px"}}>
+              <div style={{fontSize:"10px",color:DIM,marginBottom:"10px",textTransform:"uppercase"}}>
+                📰 News Events · {newsEvents.length}
+                {inBlackoutNow&&<span style={{color:RED,marginLeft:"8px",animation:"blink 1s infinite"}}>● HIGH-IMPACT BLACKOUT</span>}
+                {!inBlackoutNow&&newsEvents.some(e=>e.impact!=="High"&&(()=>{const diff=(new Date(e.date)-new Date())/60000;return diff>=-2&&diff<=12;})())&&
+                  <span style={{color:GREEN,marginLeft:"8px",animation:"blink 1.5s infinite"}}>● TRADING NEWS</span>}
+              </div>
+              {newsEvents.slice(0,8).map((e,i)=>{
+                const isHigh=e.impact==="High";
+                const isMed=e.impact==="Medium";
+                const impactCol=isHigh?RED:isMed?GOLD:GREEN;
+                const impactBg=isHigh?"#150508":isMed?"#0d0a00":"#080f08";
+                return(
+                <div key={i} style={{padding:"7px 10px",marginBottom:"3px",borderRadius:"5px",background:impactBg,border:`1px solid ${impactCol}28`}}>
+                  <div style={{display:"flex",justifyContent:"space-between",marginBottom:"2px"}}>
+                    <span style={{fontSize:"10px",color:TEXT,fontWeight:"500"}}>{e.title}</span>
+                    <span style={{fontSize:"8px",color:impactCol,padding:"1px 5px",background:impactCol+"15",borderRadius:"3px",border:`1px solid ${impactCol}30`}}>
+                      {e.impact}{isHigh?" 🚫":isMed?" ✅":" ✅"}
+                    </span>
+                  </div>
+                  <div style={{fontSize:"8px",color:DIM,fontFamily:"'JetBrains Mono',monospace",display:"flex",gap:"8px",alignItems:"center"}}>
+                    <span>{e.date?.slice(5,16)||"—"}</span>
+                    {e.dir&&<span style={{color:e.dir==="BUY"?GREEN:RED,fontWeight:"700"}}>→{e.dir}</span>}
+                    {!isHigh&&<span style={{color:impactCol,fontSize:"7px"}}>TRADE</span>}
+                    {isHigh&&<span style={{color:RED,fontSize:"7px"}}>BLOCKED</span>}
+                  </div>
+                </div>
+              );})}
+              <div style={{marginTop:"6px",padding:"5px 8px",background:"#0d0d0f",borderRadius:"5px",fontSize:"8px",color:DIM,lineHeight:"1.6"}}>
+                ✅ Low &amp; Medium impact = actively traded · 🚫 High impact = full blackout (-10min to +20min)
+              </div>
+            </div>
+
+            <div style={{padding:"10px 12px",background:"#0d0d0f",borderRadius:"6px",fontSize:"9px",color:DIM,lineHeight:"1.7",border:`1px solid ${BORDER}`}}>
+              ⚠ Simulation/backtesting only — not real trades. Backtest uses public free APIs. Forward test uses live price feeds. Not financial advice.
+            </div>
+          </div>
+        )}
+
+      </div>
+      )}
+      <InstallBanner/>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(React.createElement(App));
+setTimeout(hideBoot,300);
+</script>
+</body>
+</html>
